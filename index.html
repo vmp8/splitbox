@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In | SplitBox</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem("budget_theme") || "dark";
+            document.documentElement.setAttribute("data-theme", saved);
+        })();
+    </script>
+    <link rel="icon" type="image/png" href="Logo/Logo_without_text.png">
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--bg-page-gradient);
+            position: relative;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 18px;
+            right: 20px;
+            z-index: 50;
+        }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 900px;
+            background: var(--bg-surface);
+            border-radius: 24px;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* Left Brand Panel */
+        .brand-panel {
+            background: linear-gradient(160deg, var(--color-navy) 0%, var(--color-royal) 100%);
+            color: var(--color-snow);
+            padding: 44px 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(147, 197, 253, 0.25) 0%, transparent 70%);
+            bottom: -70px;
+            right: -70px;
+            pointer-events: none;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(219, 234, 254, 0.14);
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            color: var(--color-ice);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            width: fit-content;
+        }
+
+        .brand-copy h2 {
+            font-size: 1.85rem;
+            line-height: 1.25;
+            margin: 24px 0 12px;
+            font-weight: 700;
+        }
+
+        .brand-copy p {
+            color: var(--color-sky);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 32px;
+        }
+
+        .feature-item {
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(147, 197, 253, 0.22);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            color: var(--color-ice);
+            font-weight: 500;
+        }
+
+        .feature-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-sky);
+            flex-shrink: 0;
+        }
+
+        /* Right Form Panel */
+        .form-panel {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--bg-subtle);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .mode-tab {
+            border: none;
+            background: transparent;
+            padding: 10px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-tab.active {
+            background: var(--bg-surface);
+            color: var(--accent-primary);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+        }
+
+        .form-header h1 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .form-header p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field.hidden-field {
+            display: none;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 7px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--accent-primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .field input::placeholder {
+            color: #64748B;
+        }
+
+        .field input:focus {
+            border-color: var(--color-azure);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .field input:-webkit-autofill,
+        .field input:-webkit-autofill:hover,
+        .field input:-webkit-autofill:focus,
+        .field input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+            -webkit-text-fill-color: var(--text-primary) !important;
+            caret-color: var(--text-primary);
+            transition: background-color 9999s ease-in-out 0s;
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--accent-primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 6px;
+            z-index: 3;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            margin-top: 4px;
+            border: none;
+            border-radius: 11px;
+            background: var(--color-royal);
+            color: var(--color-snow);
+            font-size: 0.96rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-submit:hover {
+            background: var(--color-azure);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.99);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .back-login-wrap {
+            margin-top: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        .back-login-wrap.visible {
+            display: block;
+        }
+
+        .status-box {
+            margin-top: 16px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-box.error {
+            display: block;
+            background: var(--status-error-bg);
+            color: var(--status-error-text);
+        }
+
+        .status-box.success {
+            display: block;
+            background: var(--status-success-bg);
+            color: var(--status-success-text);
+        }
+
+        @media (max-width: 760px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                padding: 28px 24px;
+            }
+
+            .feature-list {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 32px 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-bar">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
+            <span id="themeIcon">☀️</span>
+            <span id="themeLabel">Light Mode</span>
+        </button>
+    </div>
+
+    <div class="auth-shell">
+        <!-- Left Visual / Brand Side -->
+        <div class="brand-panel">
+            <div>
+                <div class="logo-box">
+                    <img src="Logo/Logo.png" alt="SplitBox">
+                </div>
+                <div class="brand-copy">
+                    <h2>Split your income into clear boxes.</h2>
+                    <p>Organize your monthly budget into dedicated boxes and track every expense securely in real time.
+                    </p>
+                </div>
+            </div>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-dot"></span>
+                    <span>Dedicated monthly budget boxes</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-dot"></span>
+                    <span>Instant remaining balance per box</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-dot"></span>
+                    <span>Private, encrypted cloud sync</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Auth Form Side -->
+        <div class="form-panel">
+            <div class="mode-tabs" id="modeTabs">
+                <button type="button" class="mode-tab active" id="tabLogin">Log In</button>
+                <button type="button" class="mode-tab" id="tabSignup">Create Account</button>
+            </div>
+
+            <div class="form-header">
+                <h1 id="formTitle">Welcome to SplitBox</h1>
+                <p id="formSub">Sign in to access your monthly budget boxes and expenses.</p>
+            </div>
+
+            <form id="authForm">
+                <!-- Name field (Sign Up only) -->
+                <div class="field hidden-field" id="nameField">
+                    <label for="fullName">Your Name</label>
+                    <div class="input-wrap">
+                        <input type="text" id="fullName" placeholder="Enter your name" autocomplete="name" />
+                    </div>
+                </div>
+
+                <!-- Email field (Login, Sign Up, Forgot Password) -->
+                <div class="field" id="emailField">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrap">
+                        <input type="email" id="email" required placeholder="you@example.com" autocomplete="email" />
+                    </div>
+                </div>
+
+                <!-- Password field (Login, Sign Up, New Password recovery) -->
+                <div class="field" id="passwordField">
+                    <div class="label-row">
+                        <label for="password" id="passwordLabel">Password</label>
+                        <button type="button" class="link-btn" id="forgotPwBtn">Forgot password?</button>
+                    </div>
+                    <div class="input-wrap">
+                        <input type="password" id="password" required minlength="6" placeholder="Minimum 6 characters"
+                            autocomplete="current-password" />
+                        <button type="button" class="toggle-pw" id="togglePw">Show</button>
+                    </div>
+                </div>
+
+                <!-- Confirm Password field (Sign Up & New Password recovery) -->
+                <div class="field hidden-field" id="confirmPasswordField">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="confirmPassword" minlength="6" placeholder="Re-enter your password"
+                            autocomplete="new-password" />
+                        <button type="button" class="toggle-pw" id="toggleConfirmPw">Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
+            </form>
+
+            <div class="back-login-wrap" id="backLoginWrap">
+                <button type="button" class="link-btn" id="backToLoginBtn">Back to Log In</button>
+            </div>
+
+            <div class="status-box" id="statusBox"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script>
+        // Modes: "login" | "signup" | "forgot" | "reset_new_password"
+        let authMode = "login";
+
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+        const themeLabel = document.getElementById("themeLabel");
+
+        const modeTabs = document.getElementById("modeTabs");
+        const tabLogin = document.getElementById("tabLogin");
+        const tabSignup = document.getElementById("tabSignup");
+        const formTitle = document.getElementById("formTitle");
+        const formSub = document.getElementById("formSub");
+
+        const nameField = document.getElementById("nameField");
+        const emailField = document.getElementById("emailField");
+        const passwordField = document.getElementById("passwordField");
+        const confirmPasswordField = document.getElementById("confirmPasswordField");
+        const passwordLabel = document.getElementById("passwordLabel");
+        const forgotPwBtn = document.getElementById("forgotPwBtn");
+        const backLoginWrap = document.getElementById("backLoginWrap");
+        const backToLoginBtn = document.getElementById("backToLoginBtn");
+
+        const fullNameInput = document.getElementById("fullName");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const confirmPasswordInput = document.getElementById("confirmPassword");
+        const togglePw = document.getElementById("togglePw");
+        const toggleConfirmPw = document.getElementById("toggleConfirmPw");
+        const submitBtn = document.getElementById("submitBtn");
+        const statusBox = document.getElementById("statusBox");
+        const authForm = document.getElementById("authForm");
+
+        function updateThemeButton(theme) {
+            if (theme === "dark") {
+                themeIcon.textContent = "☀️";
+                themeLabel.textContent = "Light Mode";
+            } else {
+                themeIcon.textContent = "🌙";
+                themeLabel.textContent = "Dark Mode";
+            }
+        }
+
+        updateThemeButton(document.documentElement.getAttribute("data-theme") || "dark");
+
+        themeToggle.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-theme");
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("budget_theme", next);
+            updateThemeButton(next);
+        });
+
+        function clearStatus() {
+            statusBox.className = "status-box";
+            statusBox.textContent = "";
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            clearStatus();
+
+            modeTabs.style.display = mode === "reset_new_password" ? "none" : "grid";
+            tabLogin.classList.toggle("active", mode === "login");
+            tabSignup.classList.toggle("active", mode === "signup");
+
+            // Toggle field visibility
+            nameField.classList.toggle("hidden-field", mode !== "signup");
+            emailField.classList.toggle("hidden-field", mode === "reset_new_password");
+            passwordField.classList.toggle("hidden-field", mode === "forgot");
+            confirmPasswordField.classList.toggle(
+                "hidden-field",
+                mode !== "signup" && mode !== "reset_new_password"
+            );
+
+            forgotPwBtn.style.display = mode === "login" ? "inline-block" : "none";
+            backLoginWrap.classList.toggle("visible", mode === "forgot");
+
+            // Required attributes so HTML validation never blocks hidden fields
+            fullNameInput.required = mode === "signup";
+            emailInput.required = mode !== "reset_new_password";
+            passwordInput.required = mode === "login" || mode === "signup" || mode === "reset_new_password";
+            confirmPasswordInput.required = mode === "signup" || mode === "reset_new_password";
+
+            if (mode === "signup") {
+                formTitle.textContent = "Create your SplitBox account";
+                formSub.textContent = "Enter your name, email, and password to get started.";
+                passwordLabel.textContent = "Password";
+                passwordInput.setAttribute("autocomplete", "new-password");
+                submitBtn.textContent = "Create Account";
+            } else if (mode === "forgot") {
+                formTitle.textContent = "Reset your password";
+                formSub.textContent = "We will send a password reset link to your email address.";
+                submitBtn.textContent = "Send Reset Link";
+            } else if (mode === "reset_new_password") {
+                formTitle.textContent = "Set a new password";
+                formSub.textContent = "Choose a new password for your SplitBox account.";
+                passwordLabel.textContent = "New Password";
+                passwordInput.setAttribute("autocomplete", "new-password");
+                submitBtn.textContent = "Update Password";
+            } else {
+                formTitle.textContent = "Welcome to SplitBox";
+                formSub.textContent = "Sign in to access your monthly budget boxes and expenses.";
+                passwordLabel.textContent = "Password";
+                passwordInput.setAttribute("autocomplete", "current-password");
+                submitBtn.textContent = "Sign In";
+            }
+        }
+
+        tabLogin.addEventListener("click", () => setAuthMode("login"));
+        tabSignup.addEventListener("click", () => setAuthMode("signup"));
+        forgotPwBtn.addEventListener("click", () => setAuthMode("forgot"));
+        backToLoginBtn.addEventListener("click", () => setAuthMode("login"));
+
+        function bindPasswordToggle(btn, input) {
+            btn.addEventListener("click", () => {
+                const hidden = input.type === "password";
+                input.type = hidden ? "text" : "password";
+                btn.textContent = hidden ? "Hide" : "Show";
+            });
+        }
+
+        bindPasswordToggle(togglePw, passwordInput);
+        bindPasswordToggle(toggleConfirmPw, confirmPasswordInput);
+
+        authForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearStatus();
+
+            if (typeof supabaseClient === "undefined") {
+                statusBox.className = "status-box error";
+                statusBox.textContent = "Database client not loaded. Check config.js and your connection.";
+                return;
+            }
+
+            const name = fullNameInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if ((authMode === "signup" || authMode === "reset_new_password") && password !== confirmPassword) {
+                statusBox.className = "status-box error";
+                statusBox.textContent = "Passwords do not match.";
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            try {
+                if (authMode === "signup") {
+                    if (!name) {
+                        throw new Error("Please enter your name.");
+                    }
+
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { full_name: name }
+                        }
+                    });
+                    if (error) throw error;
+
+                    // Store profile name if session is active
+                    if (data?.user) {
+                        const { error: profileError } = await supabaseClient
+                            .from("profiles")
+                            .upsert(
+                                { id: data.user.id, full_name: name },
+                                { onConflict: "id" }
+                            );
+
+                        if (profileError) {
+                            console.error("Failed to save full_name to profiles:", profileError.message);
+                        }
+                    }
+
+                    if (data.session) {
+                        window.location.href = "dashboard.html";
+                    } else {
+                        statusBox.className = "status-box success";
+                        statusBox.textContent = "Account created! Switch to Log In to enter SplitBox.";
+                    }
+                } else if (authMode === "forgot") {
+                    const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+                    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                        redirectTo: redirectUrl
+                    });
+                    if (error) throw error;
+
+                    statusBox.className = "status-box success";
+                    statusBox.textContent = "Password reset link sent! Check your inbox.";
+                } else if (authMode === "reset_new_password") {
+                    const { error } = await supabaseClient.auth.updateUser({ password });
+                    if (error) throw error;
+
+                    statusBox.className = "status-box success";
+                    statusBox.textContent = "Password updated! Redirecting to SplitBox...";
+                    setTimeout(() => {
+                        window.location.href = "dashboard.html";
+                    }, 900);
+                } else {
+                    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    window.location.href = "dashboard.html";
+                }
+            } catch (err) {
+                statusBox.className = "status-box error";
+                statusBox.textContent = err.message || "Something went wrong. Please try again.";
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Handle password recovery redirect or existing session
+        (async () => {
+            try {
+                if (typeof supabaseClient === "undefined") return;
+
+                const hash = window.location.hash || "";
+                if (hash.includes("type=recovery")) {
+                    setAuthMode("reset_new_password");
+                    return;
+                }
+
+                supabaseClient.auth.onAuthStateChange((event) => {
+                    if (event === "PASSWORD_RECOVERY") {
+                        setAuthMode("reset_new_password");
+                    }
+                });
+
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session && !hash.includes("type=recovery")) {
+                    window.location.href = "dashboard.html";
+                }
+            } catch (err) {
+                console.warn("Session check skipped:", err);
+            }
+        })();
+    </script>
+</body>
+
+</html>

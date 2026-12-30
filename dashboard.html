@@ -1,0 +1,3508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | SplitBox</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem("budget_theme") || "dark";
+            document.documentElement.setAttribute("data-theme", saved);
+        })();
+    </script>
+    <link rel="icon" type="image/png" href="Logo/Logo_without_text.png">
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+        body {
+            background: var(--bg-page-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 18px;
+            padding: 16px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 30;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-pill {
+            background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-royal) 100%);
+            color: var(--color-snow);
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 7px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+            border: 1px solid rgba(147, 197, 253, 0.35);
+        }
+
+        .user-meta h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .user-meta small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin-top: 2px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .month-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-subtle);
+            padding: 6px 12px;
+            border-radius: 11px;
+            border: 1px solid var(--border-light);
+        }
+
+        .month-wrap label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .month-wrap input {
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 2px 4px;
+            outline: none;
+        }
+
+        /* User Menu Dropdown */
+        .menu-wrapper {
+            position: relative;
+        }
+
+        .menu-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .menu-trigger:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .avatar-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--color-royal);
+            color: var(--color-snow);
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .menu-dropdown {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            width: 255px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 14px;
+            padding: 6px;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            z-index: 60;
+        }
+
+        .menu-dropdown.open {
+            display: flex;
+        }
+
+        .menu-header {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 4px;
+        }
+
+        .menu-header strong {
+            display: block;
+            font-size: 0.86rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-header span {
+            display: block;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 9px 10px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-subtle);
+            color: var(--accent-primary);
+        }
+
+        .menu-item.danger {
+            color: #f87171;
+        }
+
+        .menu-item.danger:hover {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 4px 0;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 20px;
+            padding: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-card.compact-modal {
+            max-width: 390px;
+        }
+
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 10px;
+        }
+
+        .modal-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-back:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .modal-top h2 {
+            margin: 0;
+            font-size: 1.12rem;
+            font-weight: 700;
+        }
+
+        .btn-close {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-close:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Destructive Confirmation Modal Styling */
+        .confirm-body {
+            text-align: center;
+            padding: 6px 4px 4px;
+        }
+
+        .confirm-icon-badge {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            margin-bottom: 14px;
+        }
+
+        .confirm-body h2 {
+            margin: 0 0 8px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .confirm-body p {
+            margin: 0 0 20px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .modal-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn-danger {
+            width: 100%;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 11px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel-neutral {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: 11px;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .btn-cancel-neutral:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-input);
+        }
+
+        .modal-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .account-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .account-option-btn {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-radius: 13px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .account-option-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .avatar-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .avatar-preview {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .modal-card input[type="text"],
+        .modal-card input[type="number"],
+        .modal-card input[type="date"],
+        .modal-card input[type="month"],
+        .modal-card input[type="password"],
+        .modal-card select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .modal-card input[type="file"] {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            width: 100%;
+        }
+
+        .modal-card input:focus,
+        .modal-card select:focus {
+            border-color: var(--color-azure);
+        }
+
+        .export-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        /* Summary Stat Cards */
+        .summary-section {
+            margin-bottom: 24px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 18px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--color-azure);
+        }
+
+        .stat-card.income::before {
+            background: #22c55e;
+        }
+
+        .stat-card.allocated::before {
+            background: var(--color-azure);
+        }
+
+        .stat-card.unallocated::before {
+            background: #f59e0b;
+        }
+
+        .stat-card.spent::before {
+            background: #ef4444;
+        }
+
+        .stat-card.month-balance::before {
+            background: #06b6d4;
+        }
+
+        .stat-card.bank-balance::before {
+            background: #a855f7;
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Right-aligned Dropdown Toggle Below Top 4 Cards */
+        .balance-drawer-toggle-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .balance-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .balance-toggle-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .balance-toggle-arrow {
+            display: inline-block;
+            transition: transform 0.2s ease;
+            font-size: 0.85rem;
+        }
+
+        .balance-toggle-btn[aria-expanded="true"] .balance-toggle-arrow {
+            transform: rotate(180deg);
+        }
+
+        .extra-balances-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .extra-balances-grid.open {
+            display: grid;
+        }
+
+        .val-green {
+            color: #22c55e;
+        }
+
+        .val-blue {
+            color: var(--accent-primary);
+        }
+
+        .val-amber {
+            color: #f59e0b;
+        }
+
+        .val-red {
+            color: #ef4444;
+        }
+
+        .val-cyan {
+            color: #06b6d4;
+        }
+
+        .val-purple {
+            color: #a855f7;
+        }
+
+        /* Action Panels */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .step-badge {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--bg-subtle);
+            color: var(--accent-primary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-light);
+        }
+
+        .panel-head h2 {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-panel form {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .card-panel input,
+        .card-panel select {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 11px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .card-panel input:focus,
+        .card-panel select:focus {
+            border-color: var(--color-azure);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Option 2: Smart End-of-Month Suggestion Box */
+        .eom-prompt-box {
+            display: none;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: var(--text-primary);
+        }
+
+        .eom-prompt-box.open {
+            display: block;
+        }
+
+        .eom-prompt-title {
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 3px;
+        }
+
+        .eom-prompt-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .eom-pill-btn {
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-light);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+        }
+
+        .eom-pill-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .eom-pill-btn.primary {
+            background: var(--color-royal);
+            border-color: var(--color-royal);
+            color: var(--color-snow);
+        }
+
+        .eom-pill-btn.primary:hover {
+            background: var(--color-azure);
+            border-color: var(--color-azure);
+            color: var(--color-snow);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 11px;
+            background: var(--color-royal);
+            color: var(--color-snow);
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-azure);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.99);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 11px;
+            background: var(--bg-subtle);
+            color: var(--accent-primary);
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-input);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Two-Button Copy Boxes Controls */
+        .copy-boxes-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* Section Headings */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0 0 14px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .count-pill {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .filter-badge-pill {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-badge-pill button {
+            background: none;
+            border: none;
+            color: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.85rem;
+            line-height: 1;
+        }
+
+        /* Budget Boxes Grid */
+        .buckets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .bucket-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 18px;
+            padding: 18px 20px;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+            position: relative;
+        }
+
+        .bucket-card:hover {
+            border-color: var(--color-azure);
+        }
+
+        .bucket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .bucket-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .bucket-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+        }
+
+        .default-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border-light);
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 9px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #22c55e;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.warn {
+            background: #f59e0b;
+        }
+
+        .progress-fill.over {
+            background: #ef4444;
+        }
+
+        .bucket-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            min-height: 20px;
+        }
+
+        .bucket-meta strong {
+            color: var(--text-primary);
+        }
+
+        /* Analytics & Insights Section */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.45fr;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-card h3 {
+            margin: 0 0 4px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .chart-canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Three-dot Row Action Menu */
+        .row-menu-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dots-btn {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .dots-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .row-menu-dropdown {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 4px);
+            min-width: 175px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 11px;
+            padding: 4px;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            z-index: 45;
+        }
+
+        .row-menu-dropdown.open {
+            display: flex;
+        }
+
+        .row-menu-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 8px 10px;
+            border-radius: 7px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .row-menu-item:hover {
+            background: var(--bg-subtle);
+            color: var(--accent-primary);
+        }
+
+        .row-menu-item.danger {
+            color: #f87171;
+        }
+
+        .row-menu-item.danger:hover {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+        }
+
+        /* Expense Search & Filter Bar (Keyword + Box) */
+        .expense-filters {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        .expense-filters input,
+        .expense-filters select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .expense-filters input:focus,
+        .expense-filters select:focus {
+            border-color: var(--color-azure);
+        }
+
+        .btn-clear-filter {
+            padding: 8px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-clear-filter:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Side Menu Drawer for Date Range & Exact Date Search */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.55);
+            backdrop-filter: blur(3px);
+            display: none;
+            z-index: 95;
+        }
+
+        .drawer-backdrop.open {
+            display: block;
+        }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            right: -380px;
+            width: 100%;
+            max-width: 350px;
+            height: 100vh;
+            background: var(--bg-surface);
+            border-left: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            padding: 24px 20px;
+            z-index: 98;
+            transition: right 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            overflow-y: auto;
+        }
+
+        .side-drawer.open {
+            right: 0;
+        }
+
+        .drawer-section {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .drawer-section.highlighted {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+        }
+
+        .drawer-section h3 {
+            margin: 0 0 10px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .drawer-section label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .drawer-section input[type="date"] {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        .drawer-section input[type="date"]:focus {
+            border-color: var(--color-azure);
+        }
+
+        /* Tables Grid */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.55fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .table-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-card);
+            border-radius: 18px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.88rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-box {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 8px;
+            background: var(--bg-subtle);
+            color: var(--accent-primary);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            padding: 18px 14px;
+            background: var(--bg-subtle);
+            border-radius: 12px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ef4444;
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 11px;
+            display: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            z-index: 150;
+        }
+
+        .toast.success {
+            background: #16a34a;
+        }
+
+        @media (max-width: 960px) {
+
+            .analytics-grid,
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .expense-filters {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .copy-boxes-row,
+            .expense-filters,
+            .modal-btn-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Top Bar -->
+        <header class="navbar">
+            <div class="brand-group">
+                <div class="logo-box">
+                    <img src="Logo/Logo.png" alt="SplitBox">
+                </div>
+                <div class="user-meta">
+                    <h1 id="welcomeHeading">Welcome back</h1>
+                    <small id="userSubtext">Loading account...</small>
+                </div>
+            </div>
+
+            <div class="nav-controls">
+                <div class="month-wrap">
+                    <label for="monthPicker">Month</label>
+                    <input type="month" id="monthPicker" />
+                </div>
+
+                <!-- Top Menu Dropdown -->
+                <div class="menu-wrapper" id="menuWrapper">
+                    <button type="button" class="menu-trigger" id="menuBtn" aria-expanded="false">
+                        <span class="avatar-circle" id="avatarInitial">U</span>
+                        <span>Menu</span>
+                        <span style="font-size:0.7rem;">▼</span>
+                    </button>
+
+                    <div class="menu-dropdown" id="menuDropdown">
+                        <div class="menu-header">
+                            <strong id="menuUserName">User</strong>
+                            <span id="menuUserEmail">user@example.com</span>
+                        </div>
+                        <button type="button" class="menu-item" id="openAccountBtn">
+                            <span>⚙️</span>
+                            <span>Manage Account</span>
+                        </button>
+                        <a href="transactions.html" class="menu-item" style="text-decoration:none;">
+                            <span>📜</span>
+                            <span>All Transactions</span>
+                        </a>
+                        <button type="button" class="menu-item" id="openBankBalanceBtn">
+                            <span>🏦</span>
+                            <span>Set / Update Bank Balance</span>
+                        </button>
+                        <button type="button" class="menu-item" id="openExportBtn">
+                            <span>📥</span>
+                            <span>Export Data (CSV/PDF)</span>
+                        </button>
+                        <button type="button" class="menu-item" id="themeToggle">
+                            <span id="themeIcon">☀️</span>
+                            <span id="themeLabel">Light Mode</span>
+                        </button>
+                        <button type="button" class="menu-item danger" id="resetMonthBtn">
+                            <span>🗑️</span>
+                            <span>Reset Month</span>
+                        </button>
+                        <div class="menu-divider"></div>
+                        <button type="button" class="menu-item danger" id="logoutBtn">
+                            <span>🚪</span>
+                            <span>Log Out</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Summary Cards + Right-Aligned Expandable Balance Row -->
+        <section class="summary-section">
+            <div class="summary-grid">
+                <div class="stat-card income">
+                    <div class="stat-label">Total Monthly Income</div>
+                    <div class="stat-value val-green" id="totalIncome">₹0.00</div>
+                </div>
+                <div class="stat-card allocated">
+                    <div class="stat-label">Allocated to Boxes</div>
+                    <div class="stat-value val-blue" id="totalAllocated">₹0.00</div>
+                </div>
+                <div class="stat-card unallocated">
+                    <div class="stat-label">Unallocated Income</div>
+                    <div class="stat-value val-amber" id="unallocatedAmount">₹0.00</div>
+                </div>
+                <div class="stat-card spent">
+                    <div class="stat-label">Total Spent</div>
+                    <div class="stat-value val-red" id="totalSpent">₹0.00</div>
+                </div>
+            </div>
+
+            <!-- Right-aligned small dropdown arrow -->
+            <div class="balance-drawer-toggle-row">
+                <button type="button" class="balance-toggle-btn" id="toggleBalancesBtn" aria-expanded="false">
+                    <span>Balances</span>
+                    <span class="balance-toggle-arrow">▾</span>
+                </button>
+            </div>
+
+            <!-- Expandable 2-Card Row: Monthly Total Balance & Total Bank Account Balance -->
+            <div class="extra-balances-grid" id="extraBalancesGrid">
+                <div class="stat-card month-balance">
+                    <div class="stat-label">This Month's Total Balance</div>
+                    <div class="stat-value val-cyan" id="monthTotalBalance">₹0.00</div>
+                    <div class="stat-sub">Monthly income minus monthly expenses</div>
+                </div>
+                <div class="stat-card bank-balance">
+                    <div class="stat-label">
+                        <span>Total Bank Account Balance</span>
+                        <button type="button" class="btn-back" id="quickEditBankBtn"
+                            style="padding:3px 8px;font-size:0.74rem;">Edit</button>
+                    </div>
+                    <div class="stat-value val-purple" id="bankAccountBalance">₹0.00</div>
+                    <div class="stat-sub">Carries forward across months</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Forms -->
+        <div class="actions-grid">
+            <div class="card-panel">
+                <div class="panel-head">
+                    <span class="step-badge">1</span>
+                    <h2>Add Income</h2>
+                </div>
+                <form id="incomeForm">
+                    <input type="text" id="incomeSource" placeholder="Source (e.g., Salary, Freelance)" required />
+                    <input type="number" id="incomeAmount" step="0.01" min="1" placeholder="Amount (₹)" required />
+                    <input type="date" id="incomeDate" required />
+                    <div class="eom-prompt-box" id="eomPromptBox">
+                        <div class="eom-prompt-title">End-of-month income detected</div>
+                        <div id="eomPromptText"></div>
+                        <div class="eom-prompt-actions">
+                            <button type="button" class="eom-pill-btn primary" id="eomUseNextBtn"></button>
+                            <button type="button" class="eom-pill-btn" id="eomKeepCurrentBtn"></button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="addIncomeBtn">Add Income</button>
+                </form>
+            </div>
+
+            <div class="card-panel">
+                <div class="panel-head">
+                    <span class="step-badge">2</span>
+                    <h2>Create Budget Box</h2>
+                </div>
+                <form id="bucketForm">
+                    <input type="text" id="bucketName" placeholder="Box Name (e.g., Food, Travel, EMI)" required />
+                    <input type="number" id="bucketAmount" step="0.01" min="0" placeholder="Allocated Amount (₹)"
+                        required />
+                    <button type="submit" class="btn-primary" id="createBucketBtn">Create Box</button>
+                </form>
+                <div class="copy-boxes-row">
+                    <button type="button" class="btn-secondary" id="copyPrevBoxesBtn">
+                        Copy Last Month's Boxes
+                    </button>
+                    <button type="button" class="btn-secondary" id="copyCustomMonthBtn">
+                        Copy from Selected Month
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-panel">
+                <div class="panel-head">
+                    <span class="step-badge">3</span>
+                    <h2>Log Expense</h2>
+                </div>
+                <form id="expenseForm">
+                    <select id="expenseBucket" required>
+                        <option value="">-- Select Budget Box --</option>
+                    </select>
+                    <input type="number" id="expenseAmount" step="0.01" min="0.01" placeholder="Expense Amount (₹)"
+                        required />
+                    <input type="text" id="expenseNote" placeholder="Note (e.g., Bus ticket, Lunch)" />
+                    <input type="date" id="expenseDate" required />
+                    <select id="expenseMethod" required>
+                        <option value="UPI">UPI</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                    </select>
+                    <button type="submit" class="btn-primary" id="addExpenseBtn">Add Expense</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Budget Boxes -->
+        <div class="section-header">
+            <h2 class="section-title">Your Budget Boxes</h2>
+            <span class="count-pill" id="boxCount">0 boxes</span>
+        </div>
+        <div id="bucketsContainer" class="buckets-grid"></div>
+
+        <!-- Analytics & Insights -->
+        <div class="section-header">
+            <h2 class="section-title">Analytics & Insights</h2>
+            <span class="count-pill" id="analyticsPeriodLabel">Selected Month & 6-Month Trend</span>
+        </div>
+        <div class="analytics-grid">
+            <div class="chart-card">
+                <h3>Spending Breakdown by Box</h3>
+                <div class="chart-sub" id="boxChartSubtitle">Share of spending across budget boxes</div>
+                <div class="chart-canvas-wrap" id="boxChartWrap">
+                    <canvas id="boxBreakdownChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Month-over-Month Comparison</h3>
+                <div class="chart-sub">Income vs. Total Spent over the last 6 months</div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="momComparisonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Income & Expense Ledgers -->
+        <div class="tables-grid">
+            <div class="table-card">
+                <div class="section-header">
+                    <h2 class="section-title">Income Entries</h2>
+                </div>
+                <div id="incomesContainer"></div>
+            </div>
+
+            <div class="table-card">
+                <div class="section-header">
+                    <h2 class="section-title">Expenses This Month</h2>
+                    <div class="section-header-right">
+                        <span class="filter-badge-pill" id="activeDateFilterBadge" style="display:none;">
+                            <span id="activeDateFilterText"></span>
+                            <button type="button" id="quickClearDateBtn" title="Clear date filter">&times;</button>
+                        </span>
+                        <span class="count-pill" id="filteredExpenseCount">0 entries</span>
+                        <a href="transactions.html" class="btn-back" style="text-decoration:none;">All Transactions</a>
+                        <div class="row-menu-wrap">
+                            <button type="button" class="dots-btn" id="expenseSectionMenuBtn"
+                                aria-label="Expense filter options">⋮</button>
+                            <div class="row-menu-dropdown" id="expenseSectionMenu">
+                                <button type="button" class="row-menu-item" id="openDateRangeDrawerBtn">📅 Filter by
+                                    Date Range</button>
+                                <button type="button" class="row-menu-item" id="openExactDateDrawerBtn">🔍 Search by
+                                    Date</button>
+                                <button type="button" class="row-menu-item danger" id="menuClearDateFilterBtn">✕ Clear
+                                    Date Filters</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search & Box Filter Bar -->
+                <div class="expense-filters">
+                    <input type="text" id="filterKeyword" placeholder="Search note..." />
+                    <select id="filterBox">
+                        <option value="">All Boxes</option>
+                    </select>
+                    <button type="button" class="btn-clear-filter" id="clearFiltersBtn">Clear</button>
+                </div>
+
+                <div id="expensesContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Menu Drawer for Expense Date Range & Exact Date Search -->
+    <div class="drawer-backdrop" id="expenseDrawerBackdrop"></div>
+    <aside class="side-drawer" id="expenseDateDrawer" aria-label="Date filters">
+        <div class="modal-top" style="margin-bottom:4px;">
+            <h2>Expense Date Filters</h2>
+            <button type="button" class="btn-close" id="closeExpenseDrawerBtn">&times;</button>
+        </div>
+
+        <div class="drawer-section" id="drawerExactSection">
+            <h3>Search by Date</h3>
+            <label for="filterExactDate">Select Exact Date</label>
+            <input type="date" id="filterExactDate" />
+        </div>
+
+        <div class="drawer-section" id="drawerRangeSection">
+            <h3>Filter by Date Range</h3>
+            <label for="filterDateFrom">From Date</label>
+            <input type="date" id="filterDateFrom" />
+            <label for="filterDateTo">To Date</label>
+            <input type="date" id="filterDateTo" style="margin-bottom:0;" />
+        </div>
+
+        <div class="modal-btn-row" style="margin-top:auto;">
+            <button type="button" class="btn-cancel-neutral" id="drawerClearDatesBtn">Clear Dates</button>
+            <button type="button" class="btn-primary" id="drawerDoneBtn">Apply</button>
+        </div>
+    </aside>
+
+    <!-- Themed Destructive Confirmation Modal -->
+    <div class="modal-backdrop" id="confirmModal">
+        <div class="modal-card compact-modal">
+            <div class="confirm-body">
+                <div class="confirm-icon-badge">⚠️</div>
+                <h2 id="confirmModalTitle">Are you sure?</h2>
+                <p id="confirmModalText">This action cannot be undone. This item will be permanently deleted.</p>
+                <div class="modal-btn-row">
+                    <button type="button" class="btn-danger" id="confirmModalActionBtn">Delete</button>
+                    <button type="button" class="btn-cancel-neutral" id="confirmModalCancelBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Copy Last Month's Boxes Confirmation Popup -->
+    <div class="modal-backdrop" id="copyLastMonthModal">
+        <div class="modal-card compact-modal">
+            <div class="modal-top">
+                <h2>Copy Last Month's Boxes</h2>
+                <button type="button" class="btn-close" id="closeCopyLastModalBtn">&times;</button>
+            </div>
+            <p class="modal-desc" id="copyLastMonthDesc">
+                Copy budget boxes from last month into the current month?
+            </p>
+            <div class="modal-btn-row">
+                <button type="button" class="btn-primary" id="confirmCopyLastBtn">Confirm</button>
+                <button type="button" class="btn-cancel-neutral" id="cancelCopyLastBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Copy From Selected Month Popup -->
+    <div class="modal-backdrop" id="copySelectedMonthModal">
+        <div class="modal-card compact-modal">
+            <div class="modal-top">
+                <h2>Copy from Selected Month</h2>
+                <button type="button" class="btn-close" id="closeCopySelectedModalBtn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="copySourceMonth">Choose Month to Copy Boxes From</label>
+                <input type="month" id="copySourceMonth" />
+            </div>
+            <div class="modal-btn-row">
+                <button type="button" class="btn-primary" id="confirmCopySelectedBtn">Confirm</button>
+                <button type="button" class="btn-cancel-neutral" id="cancelCopySelectedBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank Account Balance Setup / Update Popup -->
+    <div class="modal-backdrop" id="bankBalanceModal">
+        <div class="modal-card compact-modal">
+            <div class="modal-top">
+                <h2 id="bankBalanceModalTitle">Bank Account Balance</h2>
+                <button type="button" class="btn-close" id="closeBankBalanceBtn">&times;</button>
+            </div>
+            <p class="modal-desc" id="bankBalanceModalDesc">
+                Enter your opening or current bank account balance. This balance carries forward automatically across
+                months.
+            </p>
+            <form id="bankBalanceForm">
+                <div class="form-group">
+                    <label for="bankBalanceInput" id="bankBalanceLabel">Opening / Current Balance (₹)</label>
+                    <input type="number" id="bankBalanceInput" step="0.01" placeholder="0.00" required />
+                </div>
+                <div class="modal-btn-row">
+                    <button type="submit" class="btn-primary" id="saveBankBalanceBtn">Save</button>
+                    <button type="button" class="btn-cancel-neutral" id="skipBankBalanceBtn">Skip</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manage Account Modal -->
+    <div class="modal-backdrop" id="accountModal">
+        <div class="modal-card">
+            <div class="modal-top">
+                <div class="modal-title-group">
+                    <button type="button" class="btn-back" id="backToAccountMenuBtn" style="display:none;">←
+                        Back</button>
+                    <h2 id="accountModalTitle">Manage Account</h2>
+                </div>
+                <button type="button" class="btn-close" id="closeAccountBtn">&times;</button>
+            </div>
+
+            <!-- View 1: Account Sub-Menu -->
+            <div class="account-options-list" id="accountMenuView">
+                <button type="button" class="account-option-btn" id="selectEditProfileBtn">
+                    <span>👤 Edit Profile</span>
+                    <span>›</span>
+                </button>
+                <button type="button" class="account-option-btn" id="selectChangePwBtn">
+                    <span>🔒 Change Password</span>
+                    <span>›</span>
+                </button>
+            </div>
+
+            <!-- View 2: Edit Profile -->
+            <form id="profileForm" style="display:none;">
+                <div class="avatar-upload-row">
+                    <div class="avatar-preview" id="avatarPreview">U</div>
+                    <div style="flex:1;">
+                        <label for="avatarFile"
+                            style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">
+                            Profile Picture
+                        </label>
+                        <input type="file" id="avatarFile" accept="image/*" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="profileFullName">Full Name</label>
+                    <input type="text" id="profileFullName" placeholder="Your full name" required />
+                </div>
+                <div class="form-group">
+                    <label for="profileCurrency">Preferred Currency</label>
+                    <select id="profileCurrency">
+                        <option value="INR">INR (₹)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" id="saveProfileBtn">Save Profile</button>
+            </form>
+
+            <!-- View 3: Change Password -->
+            <form id="changePwForm" style="display:none;">
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" minlength="6" placeholder="Minimum 6 characters" required />
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <input type="password" id="confirmNewPassword" minlength="6" placeholder="Re-enter new password"
+                        required />
+                </div>
+                <button type="submit" class="btn-primary" id="savePwBtn">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Export Data Modal -->
+    <div class="modal-backdrop" id="exportModal">
+        <div class="modal-card">
+            <div class="modal-top">
+                <h2>Export Monthly Data</h2>
+                <button type="button" class="btn-close" id="closeExportBtn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="exportMonthPicker">Select Month to Export</label>
+                <input type="month" id="exportMonthPicker" />
+            </div>
+            <div class="export-btn-row">
+                <button type="button" class="btn-secondary" id="exportCsvBtn">Download CSV</button>
+                <button type="button" class="btn-primary" id="exportPdfBtn">Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Entry Modal (Box / Income / Expense) -->
+    <div class="modal-backdrop" id="editEntryModal">
+        <div class="modal-card">
+            <div class="modal-top">
+                <h2 id="editEntryTitle">Edit Entry</h2>
+                <button type="button" class="btn-close" id="closeEditEntryBtn">&times;</button>
+            </div>
+            <form id="editEntryForm">
+                <input type="hidden" id="editEntryType" />
+                <input type="hidden" id="editEntryId" />
+                <div id="editEntryFields"></div>
+                <button type="submit" class="btn-primary" id="saveEditEntryBtn" style="margin-top:8px;">Save
+                    Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="config.js"></script>
+    <script>
+        let currentUser = null;
+        let currentCurrency = "INR";
+        let currentAvatarUrl = "";
+        let currentName = "";
+        let currentBankBalance = 0;
+
+        let cachedIncomes = [];
+        let cachedBuckets = [];
+        let cachedExpenses = [];
+        let cachedBucketMap = new Map();
+
+        let boxBreakdownChartInstance = null;
+        let momComparisonChartInstance = null;
+
+        // Submission Locks (Item #9: Prevent Double-Submit)
+        let isAddingIncome = false;
+        let isCreatingBucket = false;
+        let isAddingExpense = false;
+        let isSavingEdit = false;
+        let isCopyingBoxes = false;
+
+        const CURRENCY_CONFIG = {
+            INR: { symbol: "₹", pdfCode: "INR ", locale: "en-IN" },
+            USD: { symbol: "$", pdfCode: "$", locale: "en-US" },
+            EUR: { symbol: "€", pdfCode: "EUR ", locale: "de-DE" },
+            GBP: { symbol: "£", pdfCode: "GBP ", locale: "en-GB" }
+        };
+
+        const CHART_PALETTE = [
+            "#3b82f6", "#22c55e", "#f59e0b", "#ef4444",
+            "#a855f7", "#06b6d4", "#ec4899", "#84cc16",
+            "#f97316", "#6366f1"
+        ];
+
+        const monthPicker = document.getElementById("monthPicker");
+        const copySourceMonth = document.getElementById("copySourceMonth");
+        const incomeDate = document.getElementById("incomeDate");
+        const expenseDate = document.getElementById("expenseDate");
+        const toast = document.getElementById("toast");
+
+        // Option 2: End-of-Month Prompt Elements & Target Month State
+        const eomPromptBox = document.getElementById("eomPromptBox");
+        const eomPromptText = document.getElementById("eomPromptText");
+        const eomUseNextBtn = document.getElementById("eomUseNextBtn");
+        const eomKeepCurrentBtn = document.getElementById("eomKeepCurrentBtn");
+        let selectedIncomeBudgetMonth = monthPicker.value;
+
+        // Filter Inputs
+        const filterKeyword = document.getElementById("filterKeyword");
+        const filterBox = document.getElementById("filterBox");
+        const filterExactDate = document.getElementById("filterExactDate");
+        const filterDateFrom = document.getElementById("filterDateFrom");
+        const filterDateTo = document.getElementById("filterDateTo");
+
+        // Menu & Modal Elements
+        const menuWrapper = document.getElementById("menuWrapper");
+        const menuBtn = document.getElementById("menuBtn");
+        const menuDropdown = document.getElementById("menuDropdown");
+        const accountModal = document.getElementById("accountModal");
+        const exportModal = document.getElementById("exportModal");
+        const editEntryModal = document.getElementById("editEntryModal");
+        const confirmModal = document.getElementById("confirmModal");
+        const copyLastMonthModal = document.getElementById("copyLastMonthModal");
+        const copySelectedMonthModal = document.getElementById("copySelectedMonthModal");
+        const bankBalanceModal = document.getElementById("bankBalanceModal");
+
+        const backToAccountMenuBtn = document.getElementById("backToAccountMenuBtn");
+        const accountModalTitle = document.getElementById("accountModalTitle");
+        const accountMenuView = document.getElementById("accountMenuView");
+        const profileForm = document.getElementById("profileForm");
+        const changePwForm = document.getElementById("changePwForm");
+        const avatarFile = document.getElementById("avatarFile");
+
+        // Side Drawer Elements
+        const expenseDrawerBackdrop = document.getElementById("expenseDrawerBackdrop");
+        const expenseDateDrawer = document.getElementById("expenseDateDrawer");
+        const drawerExactSection = document.getElementById("drawerExactSection");
+        const drawerRangeSection = document.getElementById("drawerRangeSection");
+
+        function getTodayString() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        function formatMonthLabel(monthYear) {
+            const [y, m] = monthYear.split("-").map(Number);
+            const date = new Date(y, m - 1, 1);
+            return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        }
+
+        function formatShortMonthLabel(monthYear) {
+            const [y, m] = monthYear.split("-").map(Number);
+            const date = new Date(y, m - 1, 1);
+            return date.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+        }
+
+        function getNextMonthYear(monthYear) {
+            const [y, m] = monthYear.split("-").map(Number);
+            const nextDate = new Date(y, m, 1);
+            return `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
+        }
+
+        function setEomChoiceState(targetMonth, baseMonth, nextMonth) {
+            selectedIncomeBudgetMonth = targetMonth;
+            const usingNext = targetMonth === nextMonth;
+            eomUseNextBtn.classList.toggle("primary", usingNext);
+            eomKeepCurrentBtn.classList.toggle("primary", !usingNext);
+        }
+
+        function evaluateEndOfMonthPrompt() {
+            const dateVal = incomeDate.value;
+            const baseMonth = monthPicker.value;
+            selectedIncomeBudgetMonth = baseMonth;
+
+            if (!dateVal || !baseMonth) {
+                eomPromptBox.classList.remove("open");
+                return;
+            }
+
+            const dayNum = Number(dateVal.split("-")[2]);
+            if (dayNum >= 28) {
+                const nextMonth = getNextMonthYear(baseMonth);
+                const currentLabel = formatMonthLabel(baseMonth);
+                const nextLabel = formatMonthLabel(nextMonth);
+
+                eomPromptText.textContent = `Count this toward ${nextLabel}'s budget instead of ${currentLabel}?`;
+                eomUseNextBtn.textContent = `Use ${nextLabel}`;
+                eomKeepCurrentBtn.textContent = `Keep ${currentLabel}`;
+
+                // Default to baseMonth until user clicks "Use next month"
+                setEomChoiceState(baseMonth, baseMonth, nextMonth);
+
+                eomUseNextBtn.onclick = () => {
+                    setEomChoiceState(nextMonth, baseMonth, nextMonth);
+                };
+
+                eomKeepCurrentBtn.onclick = () => {
+                    setEomChoiceState(baseMonth, baseMonth, nextMonth);
+                };
+
+                eomPromptBox.classList.add("open");
+            } else {
+                eomPromptBox.classList.remove("open");
+            }
+        }
+
+        incomeDate.addEventListener("change", evaluateEndOfMonthPrompt);
+
+        function getLastSixMonths(endMonthYear) {
+            const [y, m] = endMonthYear.split("-").map(Number);
+            const list = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(y, m - 1 - i, 1);
+                list.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+            }
+            return list;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        /* Item #1: Themed Confirmation Modal Helper */
+        let pendingConfirmAction = null;
+
+        function openConfirmModal({ title, message, confirmLabel = "Delete", onConfirm }) {
+            document.getElementById("confirmModalTitle").textContent = title || "Are you sure?";
+            document.getElementById("confirmModalText").textContent =
+                message || "This action cannot be undone. This item will be permanently deleted.";
+            const actionBtn = document.getElementById("confirmModalActionBtn");
+            actionBtn.textContent = confirmLabel;
+            actionBtn.disabled = false;
+            pendingConfirmAction = onConfirm;
+            confirmModal.classList.add("open");
+        }
+
+        function closeConfirmModal() {
+            confirmModal.classList.remove("open");
+            pendingConfirmAction = null;
+        }
+
+        document.getElementById("confirmModalCancelBtn").addEventListener("click", closeConfirmModal);
+        confirmModal.addEventListener("click", (e) => {
+            if (e.target === confirmModal) closeConfirmModal();
+        });
+
+        document.getElementById("confirmModalActionBtn").addEventListener("click", async () => {
+            if (!pendingConfirmAction) return;
+            const actionBtn = document.getElementById("confirmModalActionBtn");
+            const fn = pendingConfirmAction;
+            actionBtn.disabled = true;
+            try {
+                await fn();
+            } finally {
+                actionBtn.disabled = false;
+                closeConfirmModal();
+            }
+        });
+
+        function closeAllRowMenus() {
+            document.querySelectorAll(".row-menu-dropdown.open").forEach(el => el.classList.remove("open"));
+        }
+
+        function toggleRowMenu(event, menuId) {
+            event.stopPropagation();
+            const target = document.getElementById(menuId);
+            const wasOpen = target.classList.contains("open");
+            closeAllRowMenus();
+            if (!wasOpen) target.classList.add("open");
+        }
+
+        function showAccountView(view) {
+            accountMenuView.style.display = view === "menu" ? "flex" : "none";
+            profileForm.style.display = view === "profile" ? "block" : "none";
+            changePwForm.style.display = view === "password" ? "block" : "none";
+            backToAccountMenuBtn.style.display = view === "menu" ? "none" : "inline-block";
+
+            if (view === "menu") accountModalTitle.textContent = "Manage Account";
+            if (view === "profile") accountModalTitle.textContent = "Edit Profile";
+            if (view === "password") accountModalTitle.textContent = "Change Password";
+        }
+
+        menuBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeAllRowMenus();
+            const isOpen = menuDropdown.classList.toggle("open");
+            menuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!menuWrapper.contains(e.target)) {
+                menuDropdown.classList.remove("open");
+                menuBtn.setAttribute("aria-expanded", "false");
+            }
+            if (!e.target.closest(".row-menu-wrap")) {
+                closeAllRowMenus();
+            }
+        });
+
+        /* Item #8: Right-aligned Dropdown Toggle for Monthly & Bank Balances */
+        const toggleBalancesBtn = document.getElementById("toggleBalancesBtn");
+        const extraBalancesGrid = document.getElementById("extraBalancesGrid");
+
+        toggleBalancesBtn.addEventListener("click", () => {
+            const isOpen = extraBalancesGrid.classList.toggle("open");
+            toggleBalancesBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        /* Item #8: Bank Balance Persistence & One-Time Onboarding Popup */
+        async function loadSavedBankState() {
+            const { data, error } = await supabaseClient.from("bank_balances")
+                .select("balance, initialized").eq("user_id", currentUser.id).maybeSingle();
+            if (error) throw error;
+            return { balance: Number(data?.balance ?? 0), initialized: data?.initialized === true };
+        }
+
+        async function refreshBankBalance() {
+            const state = await loadSavedBankState();
+            currentBankBalance = state.balance;
+            updateBankBalanceUI();
+        }
+
+        async function persistBankState(balance) {
+            const { error } = await supabaseClient.rpc("splitbox_set_balance", { p_balance: balance });
+            if (error) throw error;
+            await refreshBankBalance();
+        }
+
+        function updateBankBalanceUI() {
+            const bankEl = document.getElementById("bankAccountBalance");
+            bankEl.textContent = formatMoney(currentBankBalance);
+            bankEl.className = "stat-value " + (currentBankBalance < 0 ? "val-red" : "val-purple");
+        }
+
+        function openBankBalanceModal(isOnboarding = false) {
+            menuDropdown.classList.remove("open");
+            const sym = (CURRENCY_CONFIG[currentCurrency] || CURRENCY_CONFIG.INR).symbol;
+            document.getElementById("bankBalanceModalTitle").textContent = isOnboarding
+                ? "Set Opening Bank Balance"
+                : "Update Bank Account Balance";
+            document.getElementById("bankBalanceModalDesc").textContent = isOnboarding
+                ? "Welcome to SplitBox! Enter your current bank account balance to track it across months, or skip for now."
+                : "Update your current bank account balance. This balance persists across months without resetting.";
+            document.getElementById("bankBalanceLabel").textContent = `Bank Account Balance (${sym})`;
+            document.getElementById("bankBalanceInput").value = currentBankBalance !== 0 ? currentBankBalance : "";
+            document.getElementById("skipBankBalanceBtn").textContent = isOnboarding ? "Skip" : "Cancel";
+            bankBalanceModal.dataset.onboarding = isOnboarding ? "1" : "0";
+            bankBalanceModal.classList.add("open");
+        }
+
+        async function dismissBankBalanceModal() {
+            const wasOnboarding = bankBalanceModal.dataset.onboarding === "1";
+            bankBalanceModal.classList.remove("open");
+            if (wasOnboarding) {
+                try { await persistBankState(currentBankBalance); } catch (err) { showToast(err.message); bankBalanceModal.classList.add("open"); }
+            }
+        }
+
+        document.getElementById("openBankBalanceBtn").addEventListener("click", () => openBankBalanceModal(false));
+        document.getElementById("quickEditBankBtn").addEventListener("click", () => openBankBalanceModal(false));
+        document.getElementById("closeBankBalanceBtn").addEventListener("click", dismissBankBalanceModal);
+        document.getElementById("skipBankBalanceBtn").addEventListener("click", dismissBankBalanceModal);
+        bankBalanceModal.addEventListener("click", (e) => {
+            if (e.target === bankBalanceModal) dismissBankBalanceModal();
+        });
+
+        document.getElementById("bankBalanceForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const val = parseFloat(document.getElementById("bankBalanceInput").value);
+            if (!Number.isFinite(val)) return showToast("Please enter a valid balance.");
+
+            const btn = document.getElementById("saveBankBalanceBtn");
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+            try {
+                await persistBankState(val);
+                bankBalanceModal.classList.remove("open");
+                showToast("Bank account balance updated!", true);
+            } catch (err) {
+                showToast(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Save";
+            }
+        });
+
+        /* Manage Account Modal */
+        document.getElementById("openAccountBtn").addEventListener("click", () => {
+            menuDropdown.classList.remove("open");
+            showAccountView("menu");
+            accountModal.classList.add("open");
+        });
+
+        document.getElementById("selectEditProfileBtn").addEventListener("click", () => {
+            avatarFile.value = "";
+            renderAvatarPreview(currentAvatarUrl, currentName || currentUser?.email);
+            showAccountView("profile");
+        });
+
+        document.getElementById("selectChangePwBtn").addEventListener("click", () => {
+            showAccountView("password");
+        });
+
+        backToAccountMenuBtn.addEventListener("click", () => showAccountView("menu"));
+        document.getElementById("closeAccountBtn").addEventListener("click", () => accountModal.classList.remove("open"));
+        accountModal.addEventListener("click", (e) => { if (e.target === accountModal) accountModal.classList.remove("open"); });
+
+        // Export Modal Triggers
+        document.getElementById("openExportBtn").addEventListener("click", () => {
+            menuDropdown.classList.remove("open");
+            document.getElementById("exportMonthPicker").value = monthPicker.value;
+            exportModal.classList.add("open");
+        });
+        document.getElementById("closeExportBtn").addEventListener("click", () => exportModal.classList.remove("open"));
+        exportModal.addEventListener("click", (e) => { if (e.target === exportModal) exportModal.classList.remove("open"); });
+
+        // Edit Modal Triggers
+        document.getElementById("closeEditEntryBtn").addEventListener("click", () => editEntryModal.classList.remove("open"));
+        editEntryModal.addEventListener("click", (e) => { if (e.target === editEntryModal) editEntryModal.classList.remove("open"); });
+
+        avatarFile.addEventListener("change", () => {
+            const file = avatarFile.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => renderAvatarPreview(reader.result, currentName || currentUser?.email);
+            reader.readAsDataURL(file);
+        });
+
+        function renderAvatarPreview(url, fallbackText) {
+            const preview = document.getElementById("avatarPreview");
+            const initial = (fallbackText || "U").charAt(0).toUpperCase();
+            preview.innerHTML = url ? `<img src="${url}" alt="Avatar preview" />` : initial;
+        }
+
+        function renderNavAvatar(url, fallbackText) {
+            const navAvatar = document.getElementById("avatarInitial");
+            const initial = (fallbackText || "U").charAt(0).toUpperCase();
+            navAvatar.innerHTML = url ? `<img src="${url}" alt="Avatar" />` : initial;
+        }
+
+        // Theme Toggle
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+        const themeLabel = document.getElementById("themeLabel");
+
+        function updateThemeButton(theme) {
+            if (theme === "dark") {
+                themeIcon.textContent = "☀️";
+                themeLabel.textContent = "Light Mode";
+            } else {
+                themeIcon.textContent = "🌙";
+                themeLabel.textContent = "Dark Mode";
+            }
+        }
+
+        updateThemeButton(document.documentElement.getAttribute("data-theme") || "dark");
+
+        themeToggle.addEventListener("click", () => {
+            const current = document.documentElement.getAttribute("data-theme");
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("budget_theme", next);
+            updateThemeButton(next);
+            loadAnalytics();
+        });
+
+        function getPreviousMonthYear(monthYear) {
+            const [y, m] = monthYear.split("-").map(Number);
+            const prevDate = new Date(y, m - 2, 1);
+            return `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
+        }
+
+        // Default to current YYYY-MM and YYYY-MM-DD
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        monthPicker.value = `${yyyy}-${mm}`;
+        selectedIncomeBudgetMonth = monthPicker.value;
+        copySourceMonth.value = getPreviousMonthYear(monthPicker.value);
+        incomeDate.value = getTodayString();
+        expenseDate.value = getTodayString();
+        evaluateEndOfMonthPrompt();
+
+        function showToast(msg, isSuccess = false) {
+            toast.textContent = msg;
+            toast.className = isSuccess ? "toast success" : "toast";
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 3500);
+        }
+
+        function formatMoney(num) {
+            const cfg = CURRENCY_CONFIG[currentCurrency] || CURRENCY_CONFIG.INR;
+            return cfg.symbol + Number(num || 0).toLocaleString(cfg.locale, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatPdfMoney(num) {
+            const cfg = CURRENCY_CONFIG[currentCurrency] || CURRENCY_CONFIG.INR;
+            return cfg.pdfCode + Number(num || 0).toLocaleString(cfg.locale, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function updateCurrencyPlaceholders() {
+            const sym = (CURRENCY_CONFIG[currentCurrency] || CURRENCY_CONFIG.INR).symbol;
+            document.getElementById("incomeAmount").placeholder = `Amount (${sym})`;
+            document.getElementById("bucketAmount").placeholder = `Allocated Amount (${sym})`;
+            document.getElementById("expenseAmount").placeholder = `Expense Amount (${sym})`;
+        }
+
+        function applyProfileUI(name, email, currency, avatarUrl) {
+            currentName = name || "";
+            currentCurrency = CURRENCY_CONFIG[currency] ? currency : "INR";
+            currentAvatarUrl = avatarUrl || "";
+
+            document.getElementById("welcomeHeading").textContent = currentName
+                ? `Welcome, ${currentName}`
+                : "Welcome to SplitBox";
+            document.getElementById("userSubtext").textContent = email;
+            document.getElementById("menuUserName").textContent = currentName || "SplitBox User";
+            document.getElementById("menuUserEmail").textContent = email;
+            renderNavAvatar(currentAvatarUrl, currentName || email);
+            renderAvatarPreview(currentAvatarUrl, currentName || email);
+
+            document.getElementById("profileFullName").value = currentName;
+            document.getElementById("profileCurrency").value = currentCurrency;
+            updateCurrencyPlaceholders();
+            updateBankBalanceUI();
+        }
+
+        // Check Auth & Load Profile
+        (async () => {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = "index.html";
+                return;
+            }
+            currentUser = session.user;
+
+            let displayName = currentUser.user_metadata?.full_name || "";
+            let currency = "INR";
+            let avatarUrl = currentUser.user_metadata?.avatar_url || "";
+
+            const { data: profile } = await supabaseClient
+                .from("profiles")
+                .select("full_name, currency, avatar_url")
+                .eq("id", currentUser.id)
+                .single();
+
+            if (profile) {
+                if (profile.full_name) displayName = profile.full_name;
+                if (profile.currency) currency = profile.currency;
+                if (profile.avatar_url) avatarUrl = profile.avatar_url;
+            }
+
+            const bankState = await loadSavedBankState();
+            currentBankBalance = bankState.balance;
+
+            applyProfileUI(displayName, currentUser.email, currency, avatarUrl);
+            await loadDashboard();
+
+            if (!bankState.initialized) {
+                openBankBalanceModal(true);
+            }
+        })();
+
+        // Save Profile, Currency & Profile Pic
+        profileForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const full_name = document.getElementById("profileFullName").value.trim();
+            const currency = document.getElementById("profileCurrency").value;
+            const file = avatarFile.files[0];
+            const btn = document.getElementById("saveProfileBtn");
+
+            if (!full_name) return showToast("Please enter your full name.");
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            try {
+                let avatarUrl = currentAvatarUrl;
+
+                if (file) {
+                    const ext = file.name.split(".").pop() || "png";
+                    const filePath = `${currentUser.id}/avatar.${ext}`;
+                    const { error: uploadError } = await supabaseClient.storage
+                        .from("avatars")
+                        .upload(filePath, file, { upsert: true });
+
+                    if (uploadError) return showToast(uploadError.message);
+
+                    const { data: publicData } = supabaseClient.storage
+                        .from("avatars")
+                        .getPublicUrl(filePath);
+                    avatarUrl = `${publicData.publicUrl}?t=${Date.now()}`;
+                }
+
+                const { error } = await supabaseClient
+                    .from("profiles")
+                    .upsert({ id: currentUser.id, full_name, currency, avatar_url: avatarUrl }, { onConflict: "id" });
+
+                await supabaseClient.auth.updateUser({ data: { full_name, avatar_url: avatarUrl } });
+
+                if (error) return showToast(error.message);
+
+                applyProfileUI(full_name, currentUser.email, currency, avatarUrl);
+                loadDashboard();
+                accountModal.classList.remove("open");
+                showToast("Profile updated!", true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Save Profile";
+            }
+        });
+
+        // Change Password
+        changePwForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const newPw = document.getElementById("newPassword").value;
+            const confirmPw = document.getElementById("confirmNewPassword").value;
+            const btn = document.getElementById("savePwBtn");
+
+            if (newPw !== confirmPw) return showToast("Passwords do not match.");
+            btn.disabled = true;
+            btn.textContent = "Updating...";
+
+            try {
+                const { error } = await supabaseClient.auth.updateUser({ password: newPw });
+                if (error) return showToast(error.message);
+
+                e.target.reset();
+                accountModal.classList.remove("open");
+                showToast("Password updated!", true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Update Password";
+            }
+        });
+
+        // Reset Month (Item #1: Uses Themed Confirmation Modal)
+        document.getElementById("resetMonthBtn").addEventListener("click", () => {
+            menuDropdown.classList.remove("open");
+            const targetMonth = monthPicker.value;
+            const label = formatMonthLabel(targetMonth);
+
+            openConfirmModal({
+                title: `Reset ${label}?`,
+                message: `This action cannot be undone. All incomes, budget boxes, and expenses for ${label} will be permanently deleted.`,
+                confirmLabel: "Reset",
+                onConfirm: async () => {
+                    const { error } = await supabaseClient.rpc("splitbox_reset_month", { p_month: targetMonth });
+                    if (error) return showToast(error.message);
+
+                    await loadDashboard();
+                    showToast(`All entries for ${label} have been cleared.`, true);
+                }
+            });
+        });
+
+        // Export Helper (Fetch Month Data)
+        async function fetchMonthExportData(targetMonth) {
+            const [incRes, buckRes, expRes] = await Promise.all([
+                supabaseClient.from("incomes").select("*").eq("month_year", targetMonth).order("created_at", { ascending: true }),
+                supabaseClient.from("budget_buckets").select("*").eq("month_year", targetMonth).order("created_at", { ascending: true }),
+                supabaseClient.from("expenses").select("*").order("expense_date", { ascending: true })
+            ]);
+
+            if (incRes.error) throw new Error(incRes.error.message);
+            if (buckRes.error) throw new Error(buckRes.error.message);
+            if (expRes.error) throw new Error(expRes.error.message);
+
+            const incomes = incRes.data || [];
+            const buckets = buckRes.data || [];
+            const bucketMap = new Map(buckets.map(b => [b.id, b]));
+            const expenses = (expRes.data || []).filter(e => bucketMap.has(e.bucket_id));
+
+            return { incomes, buckets, bucketMap, expenses };
+        }
+
+        function csvCell(val) {
+            const str = String(val ?? "");
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        // Download CSV (Item #7: Includes income_date)
+        document.getElementById("exportCsvBtn").addEventListener("click", async () => {
+            const targetMonth = document.getElementById("exportMonthPicker").value;
+            if (!targetMonth) return showToast("Please select a month.");
+
+            try {
+                const { incomes, buckets, bucketMap, expenses } = await fetchMonthExportData(targetMonth);
+                const totalIncome = incomes.reduce((s, i) => s + Number(i.amount), 0);
+                const totalAllocated = buckets.reduce((s, b) => s + Number(b.allocated_amount), 0);
+                const totalSpent = expenses.reduce((s, e) => s + Number(e.amount), 0);
+
+                const rows = [
+                    ["SplitBox Monthly Report", formatMonthLabel(targetMonth), `Currency: ${currentCurrency}`],
+                    [],
+                    ["SUMMARY"],
+                    ["Total Income", totalIncome.toFixed(2)],
+                    ["Allocated to Boxes", totalAllocated.toFixed(2)],
+                    ["Unallocated Income", (totalIncome - totalAllocated).toFixed(2)],
+                    ["Total Spent", totalSpent.toFixed(2)],
+                    ["This Month's Total Balance", (totalIncome - totalSpent).toFixed(2)],
+                    [],
+                    ["INCOMES"],
+                    ["Date", "Source", "Amount"],
+                    ...incomes.map(i => [i.income_date || "-", i.source, Number(i.amount).toFixed(2)]),
+                    [],
+                    ["BUDGET BOXES"],
+                    ["Box Name", "Allocated", "Spent", "Remaining"],
+                    ...buckets.map(b => {
+                        const spent = expenses.filter(e => e.bucket_id === b.id).reduce((s, e) => s + Number(e.amount), 0);
+                        const alloc = Number(b.allocated_amount);
+                        return [b.name, alloc.toFixed(2), spent.toFixed(2), alloc === 0 ? "" : (alloc - spent).toFixed(2)];
+                    }),
+                    [],
+                    ["EXPENSES"],
+                    ["Date", "Box", "Note", "Payment Method", "Amount"],
+                    ...expenses.map(e => [
+                        e.expense_date,
+                        bucketMap.get(e.bucket_id)?.name || "-",
+                        e.note || "-",
+                        e.payment_method || "UPI",
+                        Number(e.amount).toFixed(2)
+                    ])
+                ];
+
+                const csvContent = rows.map(r => r.map(csvCell).join(",")).join("\n");
+                const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `SplitBox-${targetMonth}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                exportModal.classList.remove("open");
+                showToast(`Exported SplitBox-${targetMonth}.csv`, true);
+            } catch (err) {
+                showToast(err.message);
+            }
+        });
+
+        // Download PDF (Item #7: Includes income_date)
+        document.getElementById("exportPdfBtn").addEventListener("click", async () => {
+            const targetMonth = document.getElementById("exportMonthPicker").value;
+            if (!targetMonth) return showToast("Please select a month.");
+
+            try {
+                const { incomes, buckets, bucketMap, expenses } = await fetchMonthExportData(targetMonth);
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                const logo = new Image();
+                logo.src = "Logo/Logo.png";
+                await logo.decode();
+
+                const canvas = document.createElement("canvas");
+                canvas.width = logo.naturalWidth;
+                canvas.height = logo.naturalHeight;
+
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(logo, 0, 0);
+
+                const logoData = canvas.toDataURL("image/png");
+
+                doc.addImage(logoData, "PNG", 10, 2, 32, 32);
+
+                const totalIncome = incomes.reduce((s, i) => s + Number(i.amount), 0);
+                const totalAllocated = buckets.reduce((s, b) => s + Number(b.allocated_amount), 0);
+                const totalSpent = expenses.reduce((s, e) => s + Number(e.amount), 0);
+
+                doc.setFontSize(18);
+                doc.setTextColor(30, 58, 138);
+                doc.text("SplitBox Budget Report", 43, 18);
+
+                doc.setFontSize(11);
+                doc.setTextColor(90);
+                doc.text(`Month: ${formatMonthLabel(targetMonth)}   |   Account: ${currentName || currentUser.email}`, 43, 26);
+
+                doc.autoTable({
+                    startY: 32,
+                    head: [["Total Income", "Allocated", "Unallocated", "Total Spent"]],
+                    body: [[
+                        formatPdfMoney(totalIncome),
+                        formatPdfMoney(totalAllocated),
+                        formatPdfMoney(totalIncome - totalAllocated),
+                        formatPdfMoney(totalSpent)
+                    ]],
+                    theme: "grid",
+                    headStyles: { fillColor: [30, 64, 175] }
+                });
+
+                doc.autoTable({
+                    startY: doc.lastAutoTable.finalY + 8,
+                    head: [["Date", "Income Source", "Amount"]],
+                    body: incomes.length
+                        ? incomes.map(i => [i.income_date || "-", i.source, formatPdfMoney(i.amount)])
+                        : [["-", "No income entries", "-"]],
+                    headStyles: { fillColor: [22, 163, 74] }
+                });
+
+                doc.autoTable({
+                    startY: doc.lastAutoTable.finalY + 8,
+                    head: [["Budget Box", "Allocated", "Spent", "Remaining"]],
+                    body: buckets.length
+                        ? buckets.map(b => {
+                            const spent = expenses.filter(e => e.bucket_id === b.id).reduce((s, e) => s + Number(e.amount), 0);
+                            const alloc = Number(b.allocated_amount);
+                            return [b.name, formatPdfMoney(alloc), formatPdfMoney(spent), alloc === 0 ? "-" : formatPdfMoney(alloc - spent)];
+                        })
+                        : [["No budget boxes", "-", "-", "-"]],
+                    headStyles: { fillColor: [37, 99, 235] }
+                });
+
+                doc.autoTable({
+                    startY: doc.lastAutoTable.finalY + 8,
+                    head: [["Date", "Box", "Note", "Method", "Amount"]],
+                    body: expenses.length
+                        ? expenses.map(e => [
+                            e.expense_date,
+                            bucketMap.get(e.bucket_id)?.name || "-",
+                            e.note || "-",
+                            e.payment_method || "UPI",
+                            formatPdfMoney(e.amount)
+                        ])
+                        : [["No expenses logged", "-", "-", "-", "-"]],
+                    headStyles: { fillColor: [220, 38, 38] }
+                });
+
+                doc.save(`SplitBox-${targetMonth}.pdf`);
+                exportModal.classList.remove("open");
+                showToast(`Exported SplitBox-${targetMonth}.pdf`, true);
+            } catch (err) {
+                showToast(err.message);
+            }
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", async () => {
+            await supabaseClient.auth.signOut();
+            window.location.href = "index.html";
+        });
+
+        monthPicker.addEventListener("change", () => {
+            copySourceMonth.value = getPreviousMonthYear(monthPicker.value);
+            selectedIncomeBudgetMonth = monthPicker.value;
+            evaluateEndOfMonthPrompt();
+            clearExpenseFilters(false);
+            loadDashboard();
+        });
+
+        /* Item #4: Two-Button Copy Boxes with Confirm, Cancel, and Close (x) Popups */
+        async function copyBoxesFromMonth(sourceMonth, triggerBtn) {
+            if (isCopyingBoxes) return false;
+            const targetMonth = monthPicker.value;
+            if (!sourceMonth) {
+                showToast("Please select a month to copy from.");
+                return false;
+            }
+            if (sourceMonth === targetMonth) {
+                showToast("Source month and target month cannot be the same.");
+                return false;
+            }
+
+            isCopyingBoxes = true;
+            const originalText = triggerBtn.textContent;
+            triggerBtn.disabled = true;
+            triggerBtn.textContent = "Copying...";
+
+            try {
+                const [srcRes, currRes] = await Promise.all([
+                    supabaseClient.from("budget_buckets").select("name, allocated_amount").eq("month_year", sourceMonth),
+                    supabaseClient.from("budget_buckets").select("name").eq("month_year", targetMonth)
+                ]);
+
+                if (srcRes.error || currRes.error) {
+                    showToast((srcRes.error || currRes.error).message);
+                    return false;
+                }
+
+                const srcBoxes = srcRes.data || [];
+                if (srcBoxes.length === 0) {
+                    showToast(`No budget boxes found in ${formatMonthLabel(sourceMonth)}.`);
+                    return false;
+                }
+
+                const existingNames = new Set((currRes.data || []).map(b => b.name.trim().toLowerCase()));
+                const toInsert = srcBoxes
+                    .filter(b => !existingNames.has(b.name.trim().toLowerCase()))
+                    .map(b => ({
+                        user_id: currentUser.id,
+                        name: b.name,
+                        allocated_amount: b.allocated_amount,
+                        month_year: targetMonth
+                    }));
+
+                if (toInsert.length === 0) {
+                    showToast(`All boxes from ${formatMonthLabel(sourceMonth)} already exist in ${formatMonthLabel(targetMonth)}.`);
+                    return true;
+                }
+
+                const { error } = await supabaseClient.from("budget_buckets").insert(toInsert);
+                if (error) {
+                    showToast(error.message);
+                    return false;
+                }
+
+                await loadDashboard();
+                showToast(
+                    `Copied ${toInsert.length} ${toInsert.length === 1 ? "box" : "boxes"} from ${formatMonthLabel(sourceMonth)}!`,
+                    true
+                );
+                return true;
+            } finally {
+                isCopyingBoxes = false;
+                triggerBtn.disabled = false;
+                triggerBtn.textContent = originalText;
+            }
+        }
+
+        // Button 1: Copy Last Month's Boxes Popup
+        document.getElementById("copyPrevBoxesBtn").addEventListener("click", () => {
+            const prevMonth = getPreviousMonthYear(monthPicker.value);
+            document.getElementById("copyLastMonthDesc").textContent =
+                `Copy all budget boxes from ${formatMonthLabel(prevMonth)} into ${formatMonthLabel(monthPicker.value)}?`;
+            copyLastMonthModal.classList.add("open");
+        });
+
+        document.getElementById("closeCopyLastModalBtn").addEventListener("click", () => copyLastMonthModal.classList.remove("open"));
+        document.getElementById("cancelCopyLastBtn").addEventListener("click", () => copyLastMonthModal.classList.remove("open"));
+        copyLastMonthModal.addEventListener("click", (e) => {
+            if (e.target === copyLastMonthModal) copyLastMonthModal.classList.remove("open");
+        });
+
+        document.getElementById("confirmCopyLastBtn").addEventListener("click", async (e) => {
+            const ok = await copyBoxesFromMonth(getPreviousMonthYear(monthPicker.value), e.currentTarget);
+            if (ok) copyLastMonthModal.classList.remove("open");
+        });
+
+        // Button 2: Copy from Selected Month Popup
+        document.getElementById("copyCustomMonthBtn").addEventListener("click", () => {
+            copySourceMonth.value = getPreviousMonthYear(monthPicker.value);
+            copySelectedMonthModal.classList.add("open");
+        });
+
+        document.getElementById("closeCopySelectedModalBtn").addEventListener("click", () => copySelectedMonthModal.classList.remove("open"));
+        document.getElementById("cancelCopySelectedBtn").addEventListener("click", () => copySelectedMonthModal.classList.remove("open"));
+        copySelectedMonthModal.addEventListener("click", (e) => {
+            if (e.target === copySelectedMonthModal) copySelectedMonthModal.classList.remove("open");
+        });
+
+        document.getElementById("confirmCopySelectedBtn").addEventListener("click", async (e) => {
+            const ok = await copyBoxesFromMonth(copySourceMonth.value, e.currentTarget);
+            if (ok) copySelectedMonthModal.classList.remove("open");
+        });
+
+        // Open Edit Modal for Box, Income, or Expense
+        function openEditModal(type, id) {
+            closeAllRowMenus();
+            document.getElementById("editEntryType").value = type;
+            document.getElementById("editEntryId").value = id;
+            const fieldsEl = document.getElementById("editEntryFields");
+            const sym = (CURRENCY_CONFIG[currentCurrency] || CURRENCY_CONFIG.INR).symbol;
+
+            if (type === "bucket") {
+                const box = cachedBuckets.find(b => b.id === id);
+                if (!box) return;
+                document.getElementById("editEntryTitle").textContent = "Edit Budget Box";
+                fieldsEl.innerHTML = `
+                    <div class="form-group">
+                        <label for="editBoxName">Box Name</label>
+                        <input type="text" id="editBoxName" value="${escapeHtml(box.name)}" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editBoxAmount">Allocated Amount (${sym})</label>
+                        <input type="number" id="editBoxAmount" step="0.01" min="0" value="${box.allocated_amount}" required />
+                    </div>
+                `;
+            } else if (type === "income") {
+                const inc = cachedIncomes.find(i => i.id === id);
+                if (!inc) return;
+                document.getElementById("editEntryTitle").textContent = "Edit Income Entry";
+                fieldsEl.innerHTML = `
+                    <div class="form-group">
+                        <label for="editIncSource">Source</label>
+                        <input type="text" id="editIncSource" value="${escapeHtml(inc.source)}" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editIncAmount">Amount (${sym})</label>
+                        <input type="number" id="editIncAmount" step="0.01" min="1" value="${inc.amount}" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editIncDate">Date</label>
+                        <input type="date" id="editIncDate" value="${inc.income_date || getTodayString()}" required />
+                    </div>
+                `;
+            } else if (type === "expense") {
+                const exp = cachedExpenses.find(e => e.id === id);
+                if (!exp) return;
+                document.getElementById("editEntryTitle").textContent = "Edit Expense";
+                const methods = ["UPI", "Cash", "Card", "Bank Transfer"];
+                fieldsEl.innerHTML = `
+                    <div class="form-group">
+                        <label for="editExpBucket">Budget Box</label>
+                        <select id="editExpBucket" required>
+                            ${cachedBuckets.map(b => `<option value="${b.id}" ${b.id === exp.bucket_id ? "selected" : ""}>${escapeHtml(b.name)}</option>`).join("")}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editExpAmount">Amount (${sym})</label>
+                        <input type="number" id="editExpAmount" step="0.01" min="0.01" value="${exp.amount}" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editExpNote">Note</label>
+                        <input type="text" id="editExpNote" value="${escapeHtml(exp.note || "")}" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editExpDate">Date</label>
+                        <input type="date" id="editExpDate" value="${exp.expense_date}" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="editExpMethod">Payment Method</label>
+                        <select id="editExpMethod" required>
+                            ${methods.map(m => `<option value="${m}" ${(exp.payment_method || "UPI") === m ? "selected" : ""}>${m}</option>`).join("")}
+                        </select>
+                    </div>
+                `;
+            }
+
+            editEntryModal.classList.add("open");
+        }
+
+        document.getElementById("editEntryForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isSavingEdit) return;
+
+            const type = document.getElementById("editEntryType").value;
+            const id = document.getElementById("editEntryId").value;
+            const btn = document.getElementById("saveEditEntryBtn");
+
+            if (type === "bucket") {
+                const name = document.getElementById("editBoxName").value.trim();
+                const normalized = name.toLowerCase();
+                if (!name) return showToast("Please enter a box name.");
+                const duplicate = cachedBuckets.some(b => b.id !== id && b.name.trim().toLowerCase() === normalized);
+                if (duplicate) {
+                    return showToast(`A budget box named "${name}" already exists for ${formatMonthLabel(monthPicker.value)}.`);
+                }
+            }
+
+            isSavingEdit = true;
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            try {
+                let error = null;
+
+                if (type === "bucket") {
+                    const name = document.getElementById("editBoxName").value.trim();
+                    const allocated_amount = parseFloat(document.getElementById("editBoxAmount").value);
+                    ({ error } = await supabaseClient.from("budget_buckets").update({ name, allocated_amount }).eq("id", id));
+                } else if (type === "income") {
+                    const source = document.getElementById("editIncSource").value.trim();
+                    const amount = parseFloat(document.getElementById("editIncAmount").value);
+                    const income_date = document.getElementById("editIncDate").value;
+                    ({ error } = await supabaseClient.from("incomes").update({ source, amount, income_date }).eq("id", id));
+                } else if (type === "expense") {
+                    const bucket_id = document.getElementById("editExpBucket").value;
+                    const amount = parseFloat(document.getElementById("editExpAmount").value);
+                    const note = document.getElementById("editExpNote").value.trim();
+                    const expense_date = document.getElementById("editExpDate").value;
+                    const payment_method = document.getElementById("editExpMethod").value;
+                    ({ error } = await supabaseClient
+                        .from("expenses")
+                        .update({ bucket_id, amount, note, expense_date, payment_method })
+                        .eq("id", id));
+                }
+
+                if (error) return showToast(error.message);
+
+                editEntryModal.classList.remove("open");
+                await loadDashboard();
+                showToast("Entry updated!", true);
+            } finally {
+                isSavingEdit = false;
+                btn.disabled = false;
+                btn.textContent = "Save Changes";
+            }
+        });
+
+        /* Item #3: Three-Dot Menu & Side Drawer for Expense Date Range / Exact Date */
+        function openExpenseDateDrawer(focusMode) {
+            closeAllRowMenus();
+            drawerExactSection.classList.toggle("highlighted", focusMode === "exact");
+            drawerRangeSection.classList.toggle("highlighted", focusMode === "range");
+            expenseDrawerBackdrop.classList.add("open");
+            expenseDateDrawer.classList.add("open");
+
+            if (focusMode === "exact") {
+                setTimeout(() => filterExactDate.focus(), 120);
+            } else if (focusMode === "range") {
+                setTimeout(() => filterDateFrom.focus(), 120);
+            }
+        }
+
+        function closeExpenseDateDrawer() {
+            expenseDrawerBackdrop.classList.remove("open");
+            expenseDateDrawer.classList.remove("open");
+            drawerExactSection.classList.remove("highlighted");
+            drawerRangeSection.classList.remove("highlighted");
+        }
+
+        document.getElementById("expenseSectionMenuBtn").addEventListener("click", (e) => {
+            toggleRowMenu(e, "expenseSectionMenu");
+        });
+
+        document.getElementById("openDateRangeDrawerBtn").addEventListener("click", () => openExpenseDateDrawer("range"));
+        document.getElementById("openExactDateDrawerBtn").addEventListener("click", () => openExpenseDateDrawer("exact"));
+        document.getElementById("menuClearDateFilterBtn").addEventListener("click", () => {
+            closeAllRowMenus();
+            clearDateFiltersOnly(true);
+        });
+
+        expenseDrawerBackdrop.addEventListener("click", closeExpenseDateDrawer);
+        document.getElementById("closeExpenseDrawerBtn").addEventListener("click", closeExpenseDateDrawer);
+        document.getElementById("drawerDoneBtn").addEventListener("click", () => {
+            renderExpensesTable();
+            closeExpenseDateDrawer();
+        });
+        document.getElementById("drawerClearDatesBtn").addEventListener("click", () => {
+            clearDateFiltersOnly(true);
+        });
+        document.getElementById("quickClearDateBtn").addEventListener("click", () => {
+            clearDateFiltersOnly(true);
+        });
+
+        function clearDateFiltersOnly(rerender = true) {
+            filterExactDate.value = "";
+            filterDateFrom.value = "";
+            filterDateTo.value = "";
+            if (rerender) renderExpensesTable();
+        }
+
+        function clearExpenseFilters(rerender = true) {
+            filterKeyword.value = "";
+            filterBox.value = "";
+            clearDateFiltersOnly(false);
+            if (rerender) renderExpensesTable();
+        }
+
+        filterKeyword.addEventListener("input", renderExpensesTable);
+        filterBox.addEventListener("change", renderExpensesTable);
+
+        filterExactDate.addEventListener("change", () => {
+            if (filterExactDate.value) {
+                filterDateFrom.value = "";
+                filterDateTo.value = "";
+            }
+            renderExpensesTable();
+        });
+
+        filterDateFrom.addEventListener("change", () => {
+            if (filterDateFrom.value) filterExactDate.value = "";
+            renderExpensesTable();
+        });
+
+        filterDateTo.addEventListener("change", () => {
+            if (filterDateTo.value) filterExactDate.value = "";
+            renderExpensesTable();
+        });
+
+        document.getElementById("clearFiltersBtn").addEventListener("click", () => clearExpenseFilters(true));
+
+        function renderExpensesTable() {
+            const monthYear = monthPicker.value;
+            const expensesContainer = document.getElementById("expensesContainer");
+            const countPill = document.getElementById("filteredExpenseCount");
+            const dateBadge = document.getElementById("activeDateFilterBadge");
+            const dateBadgeText = document.getElementById("activeDateFilterText");
+
+            const keyword = filterKeyword.value.trim().toLowerCase();
+            const selectedBoxId = filterBox.value;
+            const exactDate = filterExactDate.value;
+            const dateFrom = filterDateFrom.value;
+            const dateTo = filterDateTo.value;
+
+            if (exactDate) {
+                dateBadge.style.display = "inline-flex";
+                dateBadgeText.textContent = `Date: ${exactDate}`;
+            } else if (dateFrom || dateTo) {
+                dateBadge.style.display = "inline-flex";
+                dateBadgeText.textContent = `${dateFrom || "Start"} → ${dateTo || "End"}`;
+            } else {
+                dateBadge.style.display = "none";
+            }
+
+            const hasActiveFilter = Boolean(keyword || selectedBoxId || exactDate || dateFrom || dateTo);
+
+            const filtered = cachedExpenses.filter(e => {
+                if (selectedBoxId && e.bucket_id !== selectedBoxId) return false;
+                if (keyword && !(e.note || "").toLowerCase().includes(keyword)) return false;
+                if (exactDate && e.expense_date !== exactDate) return false;
+                if (dateFrom && e.expense_date < dateFrom) return false;
+                if (dateTo && e.expense_date > dateTo) return false;
+                return true;
+            });
+
+            countPill.textContent = hasActiveFilter
+                ? `${filtered.length} of ${cachedExpenses.length}`
+                : `${cachedExpenses.length} ${cachedExpenses.length === 1 ? "entry" : "entries"}`;
+
+            if (cachedExpenses.length === 0) {
+                expensesContainer.innerHTML = `<div class="empty-state">No expenses logged for ${formatMonthLabel(monthYear)}.</div>`;
+                return;
+            }
+
+            if (filtered.length === 0) {
+                expensesContainer.innerHTML = `<div class="empty-state">No expenses match the current search or filters.</div>`;
+                return;
+            }
+
+            expensesContainer.innerHTML = `
+                <table>
+                    <thead><tr><th>Date</th><th>Box</th><th>Note</th><th>Method</th><th>Amount</th><th></th></tr></thead>
+                    <tbody>
+                        ${filtered.map(e => {
+                const menuId = `exp-menu-${e.id}`;
+                return `
+                                <tr>
+                                    <td>${e.expense_date}</td>
+                                    <td><span class="badge-box">${escapeHtml(cachedBucketMap.get(e.bucket_id)?.name || "-")}</span></td>
+                                    <td>${escapeHtml(e.note || "-")}</td>
+                                    <td><span class="badge-box">${escapeHtml(e.payment_method || "UPI")}</span></td>
+                                    <td class="val-red"><strong>-${formatMoney(e.amount)}</strong></td>
+                                    <td style="text-align:right;">
+                                        <div class="row-menu-wrap">
+                                            <button type="button" class="dots-btn" aria-label="Expense actions" onclick="toggleRowMenu(event, '${menuId}')">⋮</button>
+                                            <div class="row-menu-dropdown" id="${menuId}">
+                                                <button type="button" class="row-menu-item" onclick="openEditModal('expense', '${e.id}')">✏️ Edit</button>
+                                                <button type="button" class="row-menu-item danger" onclick="deleteExpense('${e.id}')">🗑️ Delete</button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+            }).join("")}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Analytics & Charts
+        function getChartThemeColors() {
+            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+            return {
+                textColor: isLight ? "#334155" : "#cbd5e1",
+                gridColor: isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.14)"
+            };
+        }
+
+        async function loadAnalytics() {
+            const monthYear = monthPicker.value;
+            const { textColor, gridColor } = getChartThemeColors();
+
+            document.getElementById("boxChartSubtitle").textContent =
+                `Share of spending across budget boxes (${formatMonthLabel(monthYear)})`;
+
+            // 1. Spending Breakdown by Box (Doughnut Chart)
+            const boxWrap = document.getElementById("boxChartWrap");
+            const boxSpending = cachedBuckets
+                .map(b => ({
+                    name: b.name,
+                    spent: cachedExpenses
+                        .filter(e => e.bucket_id === b.id)
+                        .reduce((sum, e) => sum + Number(e.amount), 0)
+                }))
+                .filter(item => item.spent > 0);
+
+            if (boxBreakdownChartInstance) {
+                boxBreakdownChartInstance.destroy();
+                boxBreakdownChartInstance = null;
+            }
+
+            if (boxSpending.length === 0) {
+                boxWrap.innerHTML = `<div class="empty-state">No spending recorded in ${formatMonthLabel(monthYear)} yet.</div>`;
+            } else {
+                boxWrap.innerHTML = `<canvas id="boxBreakdownChart"></canvas>`;
+                const ctxBox = document.getElementById("boxBreakdownChart").getContext("2d");
+                const totalMonthSpent = boxSpending.reduce((s, x) => s + x.spent, 0);
+
+                boxBreakdownChartInstance = new Chart(ctxBox, {
+                    type: "doughnut",
+                    data: {
+                        labels: boxSpending.map(x => x.name),
+                        datasets: [{
+                            data: boxSpending.map(x => x.spent),
+                            backgroundColor: boxSpending.map((_, idx) => CHART_PALETTE[idx % CHART_PALETTE.length]),
+                            borderWidth: 2,
+                            borderColor: "transparent"
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "62%",
+                        plugins: {
+                            legend: {
+                                position: "right",
+                                labels: { color: textColor, boxWidth: 12, padding: 14, font: { size: 12, weight: "600" } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const val = Number(ctx.raw || 0);
+                                        const pct = totalMonthSpent > 0 ? ((val / totalMonthSpent) * 100).toFixed(1) : "0.0";
+                                        return ` ${ctx.label}: ${formatMoney(val)} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Month-over-Month Comparison (Last 6 Months)
+            const months = getLastSixMonths(monthYear);
+            const [inc6Res, buck6Res, expAllRes] = await Promise.all([
+                supabaseClient.from("incomes").select("month_year, amount").in("month_year", months),
+                supabaseClient.from("budget_buckets").select("id, month_year").in("month_year", months),
+                supabaseClient.from("expenses").select("bucket_id, amount")
+            ]);
+
+            if (inc6Res.error || buck6Res.error || expAllRes.error) return;
+
+            const bucketMonthMap = new Map((buck6Res.data || []).map(b => [b.id, b.month_year]));
+            const incomeByMonth = Object.fromEntries(months.map(m => [m, 0]));
+            const spentByMonth = Object.fromEntries(months.map(m => [m, 0]));
+
+            (inc6Res.data || []).forEach(i => {
+                if (i.month_year in incomeByMonth) {
+                    incomeByMonth[i.month_year] += Number(i.amount || 0);
+                }
+            });
+
+            (expAllRes.data || []).forEach(e => {
+                const m = bucketMonthMap.get(e.bucket_id);
+                if (m && m in spentByMonth) {
+                    spentByMonth[m] += Number(e.amount || 0);
+                }
+            });
+
+            if (momComparisonChartInstance) {
+                momComparisonChartInstance.destroy();
+                momComparisonChartInstance = null;
+            }
+
+            const ctxMom = document.getElementById("momComparisonChart").getContext("2d");
+            momComparisonChartInstance = new Chart(ctxMom, {
+                type: "bar",
+                data: {
+                    labels: months.map(formatShortMonthLabel),
+                    datasets: [
+                        {
+                            label: "Income",
+                            data: months.map(m => incomeByMonth[m]),
+                            backgroundColor: "rgba(34, 197, 94, 0.85)",
+                            borderRadius: 6
+                        },
+                        {
+                            label: "Spent",
+                            data: months.map(m => spentByMonth[m]),
+                            backgroundColor: "rgba(239, 68, 68, 0.85)",
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor, boxWidth: 12, font: { size: 12, weight: "600" } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${formatMoney(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: textColor,
+                                callback: (val) => formatMoney(val)
+                            },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        /* Item #6: Ensure Default "Other" Box Exists Every Month */
+        async function ensureDefaultOtherBox(monthYear, buckets) {
+            const hasOther = buckets.some(b => b.name.trim().toLowerCase() === "other");
+            if (hasOther || !currentUser) return buckets;
+
+            const { data, error } = await supabaseClient
+                .from("budget_buckets")
+                .insert({
+                    user_id: currentUser.id,
+                    name: "Other",
+                    allocated_amount: 0,
+                    month_year: monthYear
+                })
+                .select("*")
+                .single();
+
+            if (!error && data) {
+                return [...buckets, data];
+            }
+            return buckets;
+        }
+
+        async function loadDashboard() {
+            const monthYear = monthPicker.value;
+            try { await refreshBankBalance(); } catch (err) { showToast("Balance refresh failed: " + err.message); }
+
+            const [incRes, buckRes, expRes] = await Promise.all([
+                supabaseClient.from("incomes").select("*").eq("month_year", monthYear).order("created_at", { ascending: false }),
+                supabaseClient.from("budget_buckets").select("*").eq("month_year", monthYear).order("created_at", { ascending: true }),
+                supabaseClient.from("expenses").select("*").order("expense_date", { ascending: false })
+            ]);
+
+            if (incRes.error) return showToast(incRes.error.message);
+            if (buckRes.error) return showToast(buckRes.error.message);
+            if (expRes.error) return showToast(expRes.error.message);
+
+            cachedIncomes = incRes.data || [];
+            cachedBuckets = await ensureDefaultOtherBox(monthYear, buckRes.data || []);
+            cachedBucketMap = new Map(cachedBuckets.map(b => [b.id, b]));
+            cachedExpenses = (expRes.data || []).filter(e => cachedBucketMap.has(e.bucket_id));
+
+            // Calculate totals
+            const totalIncome = cachedIncomes.reduce((sum, i) => sum + Number(i.amount), 0);
+            const totalAllocated = cachedBuckets.reduce((sum, b) => sum + Number(b.allocated_amount), 0);
+            const totalSpent = cachedExpenses.reduce((sum, e) => sum + Number(e.amount), 0);
+            const unallocated = totalIncome - totalAllocated;
+            const monthBalance = totalIncome - totalSpent;
+
+            document.getElementById("totalIncome").textContent = formatMoney(totalIncome);
+            document.getElementById("totalAllocated").textContent = formatMoney(totalAllocated);
+            const unallocEl = document.getElementById("unallocatedAmount");
+            unallocEl.textContent = formatMoney(unallocated);
+            unallocEl.className = "stat-value " + (unallocated < 0 ? "val-red" : "val-amber");
+            document.getElementById("totalSpent").textContent = formatMoney(totalSpent);
+
+            // Item #8: Update Month's Total Balance & Bank Balance
+            const monthBalEl = document.getElementById("monthTotalBalance");
+            monthBalEl.textContent = formatMoney(monthBalance);
+            monthBalEl.className = "stat-value " + (monthBalance < 0 ? "val-red" : "val-cyan");
+            updateBankBalanceUI();
+
+            document.getElementById("boxCount").textContent = `${cachedBuckets.length} ${cachedBuckets.length === 1 ? "box" : "boxes"}`;
+
+            // Populate Expense Bucket Dropdown & Filter Box Dropdown
+            const bucketSelect = document.getElementById("expenseBucket");
+            bucketSelect.innerHTML = `<option value="">-- Select Budget Box --</option>` +
+                cachedBuckets.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+
+            const prevFilterBox = filterBox.value;
+            filterBox.innerHTML = `<option value="">All Boxes</option>` +
+                cachedBuckets.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+            if (cachedBucketMap.has(prevFilterBox)) {
+                filterBox.value = prevFilterBox;
+            }
+
+            // Render Budget Boxes (Item #6: Leave Remaining blank & bar neutral when allocated === 0)
+            const bucketsContainer = document.getElementById("bucketsContainer");
+            if (cachedBuckets.length === 0) {
+                bucketsContainer.innerHTML = `<div class="empty-state">No budget boxes for ${formatMonthLabel(monthYear)} yet. Create one above!</div>`;
+            } else {
+                bucketsContainer.innerHTML = cachedBuckets.map(b => {
+                    const spentInBucket = cachedExpenses
+                        .filter(e => e.bucket_id === b.id)
+                        .reduce((sum, e) => sum + Number(e.amount), 0);
+                    const allocated = Number(b.allocated_amount);
+                    const isZeroAlloc = allocated === 0;
+                    const remaining = allocated - spentInBucket;
+                    const pct = isZeroAlloc ? 0 : Math.min(100, (spentInBucket / allocated) * 100);
+                    const barClass = isZeroAlloc ? "" : (remaining < 0 ? "over" : (pct >= 80 ? "warn" : ""));
+                    const isDefaultOther = b.name.trim().toLowerCase() === "other";
+                    const menuId = `box-menu-${b.id}`;
+
+                    return `
+                        <div class="bucket-card">
+                            <div class="bucket-header">
+                                <div class="bucket-name-wrap">
+                                    <span class="bucket-name">${escapeHtml(b.name)}</span>
+                                    ${isDefaultOther ? `<span class="default-tag">Default</span>` : ""}
+                                </div>
+                                <div class="row-menu-wrap">
+                                    <button type="button" class="dots-btn" aria-label="Box actions" onclick="toggleRowMenu(event, '${menuId}')">⋮</button>
+                                    <div class="row-menu-dropdown" id="${menuId}">
+                                        <button type="button" class="row-menu-item" onclick="openEditModal('bucket', '${b.id}')">✏️ Edit</button>
+                                        <button type="button" class="row-menu-item danger" onclick="deleteBucket('${b.id}')">🗑️ Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bucket-meta">
+                                <span>Allocated: <strong>${formatMoney(allocated)}</strong></span>
+                                <span>Spent: <strong>${formatMoney(spentInBucket)}</strong></span>
+                            </div>
+                            <div class="progress-bg">
+                                <div class="progress-fill ${barClass}" style="width:${pct}%"></div>
+                            </div>
+                            <div class="bucket-meta">
+                                <span>Remaining</span>
+                                ${isZeroAlloc
+                            ? `<span></span>`
+                            : `<strong class="${remaining < 0 ? 'val-red' : 'val-green'}">${formatMoney(remaining)}</strong>`
+                        }
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // Render Incomes Table (Item #7: Displays Income Date)
+            const incomesContainer = document.getElementById("incomesContainer");
+            if (cachedIncomes.length === 0) {
+                incomesContainer.innerHTML = `<div class="empty-state">No income added for ${formatMonthLabel(monthYear)}.</div>`;
+            } else {
+                incomesContainer.innerHTML = `
+                    <table>
+                        <thead><tr><th>Date</th><th>Source</th><th>Amount</th><th></th></tr></thead>
+                        <tbody>
+                            ${cachedIncomes.map(i => {
+                    const menuId = `inc-menu-${i.id}`;
+                    return `
+                                    <tr>
+                                        <td>${escapeHtml(i.income_date || "-")}</td>
+                                        <td>${escapeHtml(i.source)}</td>
+                                        <td class="val-green"><strong>${formatMoney(i.amount)}</strong></td>
+                                        <td style="text-align:right;">
+                                            <div class="row-menu-wrap">
+                                                <button type="button" class="dots-btn" aria-label="Income actions" onclick="toggleRowMenu(event, '${menuId}')">⋮</button>
+                                                <div class="row-menu-dropdown" id="${menuId}">
+                                                    <button type="button" class="row-menu-item" onclick="openEditModal('income', '${i.id}')">✏️ Edit</button>
+                                                    <button type="button" class="row-menu-item danger" onclick="deleteIncome('${i.id}')">🗑️ Delete</button>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                }).join("")}
+                        </tbody>
+                    </table>
+                `;
+            }
+
+            // Render Filtered Expenses Table & Analytics
+            renderExpensesTable();
+            loadAnalytics();
+        }
+
+        // Add Income (Items #7, #8, #9 + Option 2 End-of-Month Budget Month)
+        document.getElementById("incomeForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isAddingIncome) return;
+
+            const source = document.getElementById("incomeSource").value.trim();
+            const amount = parseFloat(document.getElementById("incomeAmount").value);
+            const income_date = incomeDate.value || getTodayString();
+            const targetBudgetMonth = selectedIncomeBudgetMonth || monthPicker.value;
+            const btn = document.getElementById("addIncomeBtn");
+
+            isAddingIncome = true;
+            btn.disabled = true;
+            btn.textContent = "Adding Income...";
+
+            try {
+                const { error } = await supabaseClient.from("incomes").insert({
+                    user_id: currentUser.id,
+                    source,
+                    amount,
+                    income_date,
+                    month_year: targetBudgetMonth
+                });
+                if (error) return showToast(error.message);
+
+                try { await refreshBankBalance(); } catch (err) { showToast("Income saved; balance refresh failed. Reload the page."); }
+                e.target.reset();
+                incomeDate.value = getTodayString();
+                evaluateEndOfMonthPrompt();
+
+                if (targetBudgetMonth !== monthPicker.value) {
+                    showToast(`Income added to ${formatMonthLabel(targetBudgetMonth)}!`, true);
+                } else {
+                    await loadDashboard();
+                    showToast("Income added!", true);
+                }
+            } finally {
+                isAddingIncome = false;
+                btn.disabled = false;
+                btn.textContent = "Add Income";
+            }
+        });
+
+        // Add Bucket (Items #5 & #9: Prevent Duplicate Box Name + Double-Submit Lock)
+        document.getElementById("bucketForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isCreatingBucket) return;
+
+            const name = document.getElementById("bucketName").value.trim();
+            const allocated_amount = parseFloat(document.getElementById("bucketAmount").value);
+            if (!name) return showToast("Please enter a budget box name.");
+
+            const exists = cachedBuckets.some(b => b.name.trim().toLowerCase() === name.toLowerCase());
+            if (exists) {
+                return showToast(`A budget box named "${name}" already exists for ${formatMonthLabel(monthPicker.value)}.`);
+            }
+
+            const btn = document.getElementById("createBucketBtn");
+            isCreatingBucket = true;
+            btn.disabled = true;
+            btn.textContent = "Creating Box...";
+
+            try {
+                const { error } = await supabaseClient.from("budget_buckets").insert({
+                    user_id: currentUser.id,
+                    name,
+                    allocated_amount,
+                    month_year: monthPicker.value
+                });
+                if (error) return showToast(error.message);
+
+                e.target.reset();
+                await loadDashboard();
+                showToast(`Created box "${name}"!`, true);
+            } finally {
+                isCreatingBucket = false;
+                btn.disabled = false;
+                btn.textContent = "Create Box";
+            }
+        });
+
+        // Add Expense (Items #8 & #9)
+        document.getElementById("expenseForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isAddingExpense) return;
+
+            const bucket_id = document.getElementById("expenseBucket").value;
+            const amount = parseFloat(document.getElementById("expenseAmount").value);
+            const note = document.getElementById("expenseNote").value.trim();
+            const payment_method = document.getElementById("expenseMethod").value;
+            const expense_date = document.getElementById("expenseDate").value;
+            const btn = document.getElementById("addExpenseBtn");
+
+            isAddingExpense = true;
+            btn.disabled = true;
+            btn.textContent = "Adding Expense...";
+
+            try {
+                const { error } = await supabaseClient.from("expenses").insert({
+                    user_id: currentUser.id,
+                    bucket_id,
+                    amount,
+                    note,
+                    payment_method,
+                    expense_date
+                });
+                if (error) return showToast(error.message);
+
+                document.getElementById("expenseAmount").value = "";
+                document.getElementById("expenseNote").value = "";
+                await loadDashboard();
+                showToast("Expense logged!", true);
+            } finally {
+                isAddingExpense = false;
+                btn.disabled = false;
+                btn.textContent = "Add Expense";
+            }
+        });
+
+        // Delete Actions (Item #1: Uses Themed Confirmation Modal)
+        function deleteIncome(id) {
+            closeAllRowMenus();
+            const target = cachedIncomes.find(i => i.id === id);
+            openConfirmModal({
+                title: "Delete income entry?",
+                message: "This action cannot be undone. This income entry will be permanently deleted.",
+                confirmLabel: "Delete",
+                onConfirm: async () => {
+                    const { error } = await supabaseClient.from("incomes").delete().eq("id", id);
+                    if (error) return showToast(error.message);
+                    await loadDashboard();
+                    showToast("Income entry deleted.", true);
+                }
+            });
+        }
+
+        function deleteBucket(id) {
+            closeAllRowMenus();
+            const box = cachedBuckets.find(b => b.id === id);
+            const boxName = box ? `"${box.name}"` : "this budget box";
+            openConfirmModal({
+                title: "Delete budget box?",
+                message: `This action cannot be undone. ${boxName} and all expenses inside it will be permanently deleted.`,
+                confirmLabel: "Delete",
+                onConfirm: async () => {
+                    const { error } = await supabaseClient.from("budget_buckets").delete().eq("id", id);
+                    if (error) return showToast(error.message);
+                    await loadDashboard();
+                    showToast("Budget box deleted.", true);
+                }
+            });
+        }
+
+        function deleteExpense(id) {
+            closeAllRowMenus();
+            const target = cachedExpenses.find(e => e.id === id);
+            openConfirmModal({
+                title: "Delete expense?",
+                message: "This action cannot be undone. This expense entry will be permanently deleted.",
+                confirmLabel: "Delete",
+                onConfirm: async () => {
+                    const { error } = await supabaseClient.from("expenses").delete().eq("id", id);
+                    if (error) return showToast(error.message);
+                    await loadDashboard();
+                    showToast("Expense deleted.", true);
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

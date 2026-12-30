@@ -1,0 +1,129 @@
+:root {
+    /* Core Brand Palette */
+    --color-navy: #0F172A;
+    --color-royal: #1D4ED8;
+    --color-azure: #3B82F6;
+    --color-sky: #93C5FD;
+    --color-ice: #DBEAFE;
+    --color-snow: #F8FAFF;
+
+    /* Light Mode Semantic Mapping (Default) */
+    --bg-page: var(--color-snow);
+    --bg-page-gradient: linear-gradient(135deg, #F8FAFF 0%, #DBEAFE 100%);
+    --bg-surface: #FFFFFF;
+    --bg-subtle: var(--color-ice);
+    --bg-input: var(--color-snow);
+    --text-primary: var(--color-navy);
+    --text-muted: #475569;
+    --accent-primary: var(--color-royal);
+    --accent-secondary: var(--color-azure);
+    --border-light: var(--color-sky);
+    --shadow-card: 0 24px 48px -12px rgba(15, 23, 42, 0.12);
+
+    /* Status Colors */
+    --status-success-bg: #DCFCE7;
+    --status-success-text: #15803D;
+    --status-error-bg: #FEE2E2;
+    --status-error-text: #B91C1C;
+}
+
+/* Dark Mode Semantic Mapping */
+[data-theme="dark"] {
+    --bg-page: var(--color-navy);
+    --bg-page-gradient: radial-gradient(circle at top right, #172554 0%, #0F172A 65%);
+    --bg-surface: #162036;
+    --bg-subtle: #1E2D4A;
+    --bg-input: #0F172A;
+    --text-primary: var(--color-snow);
+    --text-muted: var(--color-sky);
+    --accent-primary: var(--color-azure);
+    --accent-secondary: var(--color-royal);
+    --border-light: rgba(147, 197, 253, 0.25);
+    --shadow-card: 0 24px 48px -12px rgba(2, 6, 23, 0.65);
+
+    --status-success-bg: rgba(21, 128, 61, 0.22);
+    --status-success-text: #86EFAC;
+    --status-error-bg: rgba(185, 28, 28, 0.22);
+    --status-error-text: #FCA5A5;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Theme-Aware Native Calendar Picker Icons */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: none;
+    opacity: 0.8;
+    transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="month"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="month"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.05);
+    opacity: 0.88;
+}
+
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator:hover,
+[data-theme="dark"] input[type="month"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* Shared Theme Toggle Button */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.logo-box {
+    width: 58px;
+    height: 48px;
+    background: #ffffff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.logo-box img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    max-width: none;
+    flex-shrink: 0;
+}
